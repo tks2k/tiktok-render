@@ -282,7 +282,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let chemK = 0, lungK = 0, tarK = 0, vapeK = 0, nicK = 0, folK = 0, quitK = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[0.2, 2.6, 7.6, 0, 2.3, 0, 46], [0.2, 2.6, 7.2, 0, 2.3, 0, 46]];
+const HOOK = [[0.2, 2.9, 7.8, 0, 3.1, 0, 46], [0.2, 2.9, 7.4, 0, 3.1, 0, 46]];
 function base(t){ show(ben, PAL); seatPose(ben, 0.75, t, 0); seatPose(PAL, -0.75, t, 2); CIG.visible = true; CA.position.set(0, 0, 0); CA.rotation.set(0, 0, 0); CB.position.set(0, 0, 0); CB.rotation.set(0, 0, 0); bigCloud(0, t);
   ben.head.rotation.y = -0.15; PAL.head.rotation.y = 0.15; }
 function scenePuffs(t, cig, vap){ smokeAt(SMK, tip(), t, 0.45, 1.6, 0.5, 0.5, cig); smokeAt(VCL, mouth(PAL), t, 0.35, 1.4, 0.9, 1.0, vap); }
@@ -291,7 +291,7 @@ function hookScene(t){ base(t); const u = 0.5 + 0.5 * Math.sin(t * 1.6); benSmok
 /* SZENEN (Tempo 1,08, mit Pausen für "BEN!") */
 const SCN = [
   { t: 0, set: PARK, mood: MOOD.park, hook: 1,
-    upd(lt){ dT = T; hookScene(T); camW(E.io(seg(lt, 0, 4.26)), HOOK[0], [0.3, 2.5, 6.4, 0, 2.3, 0, 46]); camFin(); } },
+    upd(lt){ dT = T; hookScene(T); camW(E.io(seg(lt, 0, 4.26)), HOOK[0], [0.3, 2.8, 6.8, 0, 2.9, 0, 46]); camFin(); } },
   { t: 4.26, set: PARK, mood: MOOD.park, hud: () => ['DIE ZIGARETTE', 'ÜBER 7.000 CHEMIKALIEN'],
     upd(lt){ dT = T; base(T); benSmoke(T, 0.55 + 0.45 * Math.sin(T * 1.8)); palVape(T, 0); eyeS = 0.85; bFace(ben, 0.2, 0.05); scenePuffs(T, true, false); VCL.forEach(m => m.visible = false);
       chemK = E.out(seg(T, 4.5, 4.8)) * (1 - seg(T, 9.15, 9.34));
@@ -395,7 +395,7 @@ function drawNic(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy
 function drawQuit(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 200);
   txt('AUFHÖREN LOHNT SICH', W / 2, cy - 30, 56, '#4fd18a'); txt('SCHON NACH 1 JAHR: HERZRISIKO HALBIERT', W / 2, cy + 45, 30, '#ffffff'); g2.restore(); }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
-function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1360; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
+function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();
   g2.fillStyle = '#E9C3A0'; g2.fillRect(-300, -50, 100, 96); g2.fillStyle = '#3A2616'; g2.fillRect(-304, -58, 108, 30); g2.fillStyle = '#111'; g2.fillRect(-282, -14, 14, 20); g2.fillRect(-232, -14, 14, 20); g2.fillStyle = '#a8463f'; g2.fillRect(-229, -30, 7, 50);
   g2.lineWidth = 3; g2.strokeStyle = '#0b1220'; g2.strokeRect(-300, -50, 100, 96);

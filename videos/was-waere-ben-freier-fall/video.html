@@ -355,12 +355,12 @@ const SCN = [
     upd(lt){ dT = T; base(); belly(); fogTo(MOOD.snow, 0); GND.position.set(-LAND.x, lerp(-170, -120, seg(T, 28.93, 33.6)), -LAND.z); fallPose(T, 0, 0.15); eyeS = 1.4; bFace(ben, -0.8, 0.6); windK = 1;
       const b = bump(T, 32.7, 33.4); ben.head.rotation.x -= 0.3 * b; eyeS += 0.3 * b;
       lblK = E.out(seg(T, 29.1, 29.4)) * (1 - seg(T, 33.4, 33.6));
-      camW(E.io(seg(lt, 0, 4.67)), [0, 8.5, 0.6, 0, -150, 26, 50], [0, 8.0, 0.6, 0, -125, 26, 50]); camFin(0.01 * bump(T, 32.72, 33.1)); } },
+      camW(E.io(seg(lt, 0, 4.67)), [0, 10.5, 1.4, 0, -150, 26, 50], [0, 10.0, 1.4, 0, -125, 26, 50]); camFin(0.01 * bump(T, 32.72, 33.1)); } },
   // Schneehang / Bäume
   { t: 33.6, set: GND, mood: MOOD.snow, hud: () => ['BESSER', 'ETWAS, DAS LANGSAM BREMST'],
     upd(lt){ dT = T; base(); belly(); fogTo(MOOD.snow, 0); GND.position.set(-LAND.x, lerp(-120, -75, seg(T, 33.6, 39.2)), -LAND.z); fallPose(T, 0, 0.1); eyeS = 1.3; bFace(ben, -0.5, 0.4); windK = 1;
       lblK = E.out(seg(T, 33.75, 34.0)) * (1 - seg(T, 39.0, 39.2));
-      camW(E.io(seg(lt, 0, 5.6)), [0, 8.5, 0.6, 2, -120, 28, 52], [0, 8.0, 0.6, 2, -80, 28, 52]); camFin(); } },
+      camW(E.io(seg(lt, 0, 5.6)), [0, 10.5, 1.4, 2, -120, 28, 52], [0, 10.0, 1.4, 2, -80, 28, 52]); camFin(); } },
   // Vesna Vulović
   { t: 39.2, set: AIR, mood: MOOD.high, hud: () => T < 40.7 ? ['UNMÖGLICH?', ''] : ['WELTREKORD', '10.160 METER ÜBERLEBT'],
     upd(lt){ dT = T; base(); belly(); fogTo(MOOD.high, 0); fallPose(T, 0, 0); eyeS = 1.2; bFace(ben, 0.2, 0.2); ben.head.rotation.y = -0.4 * E.io(seg(T, 40.8, 41.4)); windK = 1; CLD.position.y = -70 + 0.8 * lt;
@@ -373,7 +373,7 @@ const SCN = [
       if (T < IMP){ const u = seg(T, 47.9, IMP); PIV.position.set(0, lerp(16, 0.6, u), 0); PIV.rotation.set(lerp(PI / 2, PI * 0.92, u), 0, 0); fallPose(T, 0, 0.3); eyeS = 1.5; bFace(ben, -1, 0.9); windK = 1 - u; }
       else { windK = 0; bRest(ben, T, 0); ben.root.position.set(0, -1.6, 0); ben.root.rotation.set(0, 0, 0); const s = Math.exp(-(T - IMP) * 6);
         PIV.position.set(0, -0.3 - 0.25 * s, 0); PIV.rotation.set(PI, 0.35, 0.05 * Math.sin(T * 3)); const kick = Math.sin((T - IMP) * 9) * (T > 48.8 ? 0.45 : 0.15);
-        ben.legs[0].rotation.set(kick, 0, -0.15); ben.legs[1].rotation.set(-kick, 0, 0.15); ben.sh[0].rotation.set(0, 0, -0.1); ben.sh[1].rotation.set(0, 0, 0.1); snowPuff(IMP); }
+        ben.legs[0].rotation.set(kick, 0, -0.15); ben.legs[1].rotation.set(-kick, 0, 0.15); ben.sh[0].rotation.set(PI, 0, -0.1); ben.sh[1].rotation.set(PI, 0, 0.1); snowPuff(IMP); }
       camW(E.io(seg(lt, 0, 3.6)), [3.0, 1.7, 5.6, 0, 0.7, 0, 46], [2.6, 1.6, 4.8, 0, 0.7, 0, 46]); camFin(0.05 * (T > IMP ? Math.exp(-(T - IMP) * 5) : 0)); } },
   { t: 51.5, set: AIR, mood: MOOD.high, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); fogTo(MOOD.high, 0); hookCam(T - END); camFin(); } },
@@ -471,7 +471,7 @@ function drawAlt(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const x 
   const c = seg(T, 27.4, 27.7); if (c > 0){ g2.globalAlpha = a * c; chip(W / 2, 1690, 760, 150); txt('⏱ KNAPP 3 MINUTEN', W / 2, 1690, 54, '#ffffff'); }
   g2.restore(); }
 function gw(v){ GND.updateWorldMatrix(true, false); return proj(GND.localToWorld(new THREE.Vector3(v.x, v.y, v.z))); }
-function tag(p, s, col, k){ if (!p || k <= 0) return; g2.save(); g2.globalAlpha *= k; g2.font = `900 46px ${SANS}`; const w = g2.measureText(s).width + 60;
+function tag(p, s, col, k){ if (!p || k <= 0) return; g2.save(); g2.globalAlpha *= k; g2.font = `900 46px ${SANS}`; const w = g2.measureText(s).width + 60; p = [Math.min(W - w / 2 - 24, Math.max(w / 2 + 24, p[0])), Math.min(H - 300, Math.max(620, p[1]))];
   g2.fillStyle = 'rgba(4,14,28,0.8)'; g2.beginPath(); g2.roundRect(p[0] - w / 2, p[1] - 44, w, 88, 44); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = col; g2.stroke(); txt(s, p[0], p[1], 46, col); g2.restore(); }
 function drawLbl(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a;
   if (T < 33.6){ tag(gw(LAKE), T < 31.8 ? 'WASSER' : '✗ WIE BETON', '#ff6a4a', seg(T, 30.2, 30.5)); }

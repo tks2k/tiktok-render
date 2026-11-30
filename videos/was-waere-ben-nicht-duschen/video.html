@@ -277,9 +277,9 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let swK = 0, baK = 0, haK = 0, skK = 0, fuK = 0, stinkK = 0, dayN = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[0.2, 2.9, 7.8, 0.1, 2.4, 0, 46], [0.2, 2.85, 7.3, 0.15, 2.4, 0, 46]];
+const HOOK = [[-0.4, 3.0, 8.8, -0.5, 2.3, 0, 46], [-0.4, 2.95, 8.3, -0.45, 2.3, 0, 46]];
 function base(t){ show(ben, PAL); seatPose(ben, 0.75, t, 0); seatPose(PAL, -0.75, t, 2); PIMP.visible = false; greasy(0); flies(0, t); rain(false, t); FOAM.forEach(f => f.visible = false); ben.head.rotation.y = -0.15; PAL.head.rotation.y = 0.15; bFace(PAL, 0.2, 0.05); stinkK = 0; }
-function hookScene(t){ base(t); PIMP.visible = true; greasy(1); flies(5, t); stinkK = 1; eyeS = 0.9; bFace(ben, 0.3, 0.05); place(PAL, -2.6, 0, 0.4, 0.4); bRest(PAL, t, 2); nose(PAL, 1); bFace(PAL, -0.9, 0.2); PAL.head.rotation.y = 0.5; ben.sh[0].rotation.set(-0.3, 0, -1.4); ben.el[0].rotation.x = -0.3; }
+function hookScene(t){ base(t); PIMP.visible = true; greasy(1); flies(5, t); stinkK = 1; eyeS = 0.9; bFace(ben, 0.3, 0.05); place(PAL, -1.9, 0, 0.6, 0.4); bRest(PAL, t, 2); nose(PAL, 1); bFace(PAL, -0.9, 0.2); PAL.head.rotation.y = 0.5; }
 
 /* SZENEN (Tempo 1,10; "BEN!" bei 2.64 / 14.08 / 28.51 / 36.64) */
 const SCN = [
@@ -296,20 +296,20 @@ const SCN = [
   { t: 15.0, set: PARK, mood: MOOD.park, hud: () => ['TAG 3', 'FETTIGE HAARE'],
     upd(lt){ dT = T; base(T); stinkK = 0.7; greasy(E.io(seg(T, 15.8, 17.2))); flies(3, T); place(PAL, -1.55, 0, 0.05, 0); sit(PAL, BY); PAL.legs[0].rotation.x = -1.5; PAL.legs[1].rotation.x = -1.5; nose(PAL, 1); PAL.head.rotation.y = 0.5; bFace(PAL, -0.8, 0.2);
       eyeS = 0.9; bFace(ben, 0.2, 0.05); ben.head.rotation.x = 0.15; haK = E.out(seg(T, 15.4, 15.7)) * (1 - seg(T, 21.2, 21.45));
-      camW(E.io(seg(lt, 0, 6.45)), [1.5, 3.6, 3.6, 0.75, 3.0, 0, 42], [1.3, 3.5, 3.2, 0.75, 3.0, 0, 42]); camFin(); } },
+      camW(E.io(seg(lt, 0, 6.45)), [2.1, 3.4, 5.4, 0.6, 2.7, 0, 44], [1.9, 3.35, 5.0, 0.6, 2.7, 0, 44]); camFin(); } },
   { t: 21.45, set: PARK, mood: MOOD.park, hud: () => T < 24.4 ? ['HAUTSCHUPPEN', 'MILLIONEN PRO TAG'] : ['VERSTOPFTE POREN', '= PICKEL'],
     upd(lt){ dT = T; base(T); stinkK = 0.8; greasy(1); flies(4, T); place(PAL, -1.55, 0, 0.05, 0); sit(PAL, BY); PAL.legs[0].rotation.x = -1.5; PAL.legs[1].rotation.x = -1.5; nose(PAL, 1); PAL.head.rotation.y = 0.5;
       PIMP.visible = T > 27.4; PIMP.scale.setScalar(E.out(seg(T, 27.4, 27.9))); const b = bump(T, 28.5, 29.3); eyeS = 1 + 0.4 * b; bFace(ben, -0.6 * b, 0.4 * b); ben.head.rotation.y = -0.15 - 0.5 * b;
       skK = E.out(seg(T, 21.6, 21.9)) * (1 - seg(T, 29.2, 29.47));
-      camW(E.io(seg(lt, 0, 8.0)), [1.6, 2.95, 3.6, 0.75, 2.75, 0, 40], [1.4, 2.9, 3.2, 0.75, 2.75, 0, 40]); camFin(0.008 * bump(T, 28.5, 28.8)); } },
+      camW(E.io(seg(lt, 0, 8.0)), [2.0, 3.0, 4.8, 0.7, 2.6, 0, 42], [1.8, 2.95, 4.4, 0.7, 2.6, 0, 42]); camFin(0.008 * bump(T, 28.5, 28.8)); } },
   { t: 29.47, set: PARK, mood: MOOD.park, hud: () => ['TAG 7', 'ALLE HALTEN ABSTAND'],
-    upd(lt){ dT = T; base(T); stinkK = 1; greasy(1); PIMP.visible = true; PIMP.scale.setScalar(1); flies(6, T); const w = E.io(seg(T, 29.6, 31.2)); place(PAL, lerp(-1.55, -4.2, w), 0, lerp(0.05, 0.8, w), lerp(0, 0.5, w)); bRest(PAL, T, 2);
+    upd(lt){ dT = T; base(T); stinkK = 1; greasy(1); PIMP.visible = true; PIMP.scale.setScalar(1); flies(6, T); const w = E.io(seg(T, 29.6, 31.2)); place(PAL, lerp(-1.55, -3.0, w), 0, lerp(0.05, 0.9, w), lerp(0, 0.5, w)); bRest(PAL, T, 2);
       if (w < 1) wlk(PAL, w * PI * 4, Math.sin(PI * w)); nose(PAL, 1); bFace(PAL, -0.9, 0.2); PAL.head.rotation.y = 0.3;
       ben.sh[0].rotation.set(-0.3, 0, -1.4 * seg(T, 32.0, 32.6)); ben.el[0].rotation.x = -0.3; eyeS = 0.9; bFace(ben, 0.6, 0.05);
       fuK = E.out(seg(T, 31.8, 32.1)) * (1 - seg(T, 35.9, 36.15));
-      camW(E.io(seg(lt, 0, 6.7)), [-0.6, 3.2, 9.4, -1.2, 2.0, 0, 46], [-0.6, 3.1, 8.6, -1.0, 2.0, 0, 46]); camFin(); } },
+      camW(E.io(seg(lt, 0, 6.7)), [-0.9, 3.2, 10.2, -1.0, 2.0, 0, 46], [-0.9, 3.1, 9.6, -0.9, 2.0, 0, 46]); camFin(); } },
   { t: 36.15, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'DUSCHT. 2 STUNDEN LANG.'],
-    upd(lt){ dT = T; base(T); place(PAL, -4.2, 0, 0.8, 0.5); bRest(PAL, T, 2); bFace(PAL, 0.5, 0.2); PAL.head.rotation.y = 0.3;
+    upd(lt){ dT = T; base(T); place(PAL, -3.0, 0, 0.9, 0.5); bRest(PAL, T, 2); bFace(PAL, 0.5, 0.2); PAL.head.rotation.y = 0.3;
       if (T < 37.3){ seatPose(ben, 0.75, T, 0); PIMP.visible = true; greasy(1); flies(6, T); stinkK = 1; const b = bump(T, 36.6, 37.3); eyeS = 1 + 0.4 * b; bFace(ben, -0.7 * b, 0.6 * b); ben.head.rotation.y = -0.15 - 0.5 * b; }
       else { bRest(ben, T, 0); place(ben, 1.6, 0, 1.6, -0.3); const s = seg(T, 37.3, 38.0); rain(true, T); FOAM.forEach((f, i) => f.visible = T > 37.6 + i * 0.05); greasy(0); eyeS = 0.15; bFace(ben, 0.8, 0.3);
         ben.sh[0].rotation.set(-2.6, 0, -0.3); ben.sh[1].rotation.set(-2.6, 0, 0.3); ben.el[0].rotation.set(-0.9, 0, 0.4 * Math.sin(T * 12)); ben.el[1].rotation.set(-0.9, 0, -0.4 * Math.sin(T * 12 + 1)); }

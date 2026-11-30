@@ -300,7 +300,7 @@ const SCN = [
     upd(lt){ dT = T; base(T); const u = 0.75 + 0.25 * Math.sin(T * 1.4); benSmoke(T, u); palVape(T, 0); eyeS = 0.85; bFace(ben, 0.2, 0.05); cigOnly();
       const g = bump(T, 5.4, 7.3); EMB.scale.set(1 + 0.4 * g, 1 + 1.4 * g, 1 + 0.4 * g); EMB.material.color.setRGB(1, 0.42 + 0.3 * g * (0.5 + 0.5 * Math.sin(T * 9)), 0.12);
       hotK = E.out(seg(T, 5.4, 5.8)) * (1 - seg(T, 7.2, 7.45));
-      camW(E.io(seg(lt, 0, 3.1)), [2.5, 2.8, 4.2, 0.9, 2.6, 0.3, 40], [2.2, 2.75, 3.8, 0.9, 2.6, 0.3, 38]); camFin(); } },
+      camW(E.io(seg(lt, 0, 3.1)), [1.9, 2.7, 5.6, 0.6, 2.4, 0, 46], [1.7, 2.7, 5.1, 0.6, 2.4, 0, 44]); camFin(); } },
   // 7.000 Chemikalien
   { t: 7.45, set: PARK, mood: MOOD.park, hud: () => ['DIE ZIGARETTE', 'ÜBER 7.000 CHEMIKALIEN'],
     upd(lt){ dT = T; base(T); benSmoke(T, 0.55 + 0.45 * Math.sin(T * 1.8)); palVape(T, 0); eyeS = 0.85; bFace(ben, 0.2, 0.05); cigOnly();
@@ -341,7 +341,7 @@ const SCN = [
       CA.rotation.z = 0.9 * s; CA.position.set(0.06 * s, 0.25 * f, 0); CB.rotation.z = -0.9 * s; CB.position.set(-0.05 * s, -0.3 * f, 0);
       smokeAt(SMK, tip(), T, 0.45, 1.6, 0.5, 0.5, T < 43.0); VCL.forEach(m => m.visible = false); eyeS = 1 + 0.3 * r; bFace(ben, T > 43.0 ? 0.9 * s : 0.3 * r, 0.3); bFace(PAL, -0.3, 0.3); PAL.head.rotation.y = T > 43.0 ? 0.5 : 0.15;
       quitK = E.out(seg(T, 43.5, 43.8)) * (1 - seg(T, 48.2, 48.45));
-      camW(E.io(seg(lt, 0, 7.6)), [1.4, 2.8, 4.4, 0.7, 2.6, 0, 44], [1.1, 2.8, 3.9, 0.7, 2.6, 0, 44]); camFin(0.008 * bump(T, 41.7, 42.1)); } },
+      camW(E.io(seg(lt, 0, 7.6)), [0.9, 2.7, 6.3, 0.4, 2.3, 0, 46], [0.8, 2.65, 5.5, 0.45, 2.35, 0, 46]); camFin(0.008 * bump(T, 41.7, 42.1)); } },
   { t: 48.5, set: PARK, mood: MOOD.park, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];

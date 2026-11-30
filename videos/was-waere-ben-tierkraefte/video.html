@@ -309,7 +309,7 @@ const SCN = [
   { t: 4.4, set: STAD, mood: MOOD.high, hud: () => ['FLOH-SPRUNG', '100× DIE EIGENE GRÖSSE'],
     upd(lt){ dT = T; base(); const y = JY(T); if (T < 5.6) crouch(E.io(seg(T, 4.5, 5.5))); else { place(ben, BX, y, BZ, 0); ben.sh[0].rotation.set(-3.0, 0, -0.3); ben.sh[1].rotation.set(-3.0, 0, 0.3); ben.legs[0].rotation.x = 0.3; ben.legs[1].rotation.x = -0.2; eyeS = 1.45; bFace(ben, -1, 0.8); }
       flK = E.out(seg(T, 4.7, 5.0)) * (1 - seg(T, 13.3, 13.58));
-      const k = Math.min(1, y / 40); cam.position.set(BX + 6 - 2 * k, y + 2.8 + 8 * k, BZ + 13 + 6 * k); cL.set(BX, y + 1.6 - 5 * k, BZ); cam.fov = 46; camFin(); } },
+      const k = Math.min(1, y / 40); cam.position.set(BX + 6 - 2 * k, y + 2.8 + 13.2 * k, BZ + 13 - 5 * k); cL.set(BX - 8 * k, y + 1.6 - 33.6 * k, BZ - 16 * k); cam.fov = 46; camFin(); } },
   // Ameise: 4 Tonnen = Elefant
   { t: 13.58, set: STAD, mood: MOOD.stad, hud: () => ['AMEISEN-KRAFT', '50× DAS EIGENGEWICHT'],
     upd(lt){ dT = T; base(); const k = E.io(seg(T, 17.4, 19.4)); lift(k); eleUp(k); ELE.position.x = lerp(BX + 3.2, BX - 0.3, E.io(seg(T, 13.6, 17.4))) ; if (k <= 0) ELE.position.y = 0; eyeS = 1.2 + 0.3 * bump(T, 21.2, 21.9); bFace(ben, -0.8, 0.3 + 0.4 * k);

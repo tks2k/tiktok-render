@@ -264,7 +264,7 @@ const EMP = []; (function(){ for (let i = 0; i < 8; i++){ const g = new THREE.Gr
   g.rotation.set(PI / 2, hsh(i) * PI * 2, 0); g.rotation.order = 'YXZ'; g.position.set(1.4 + (i % 4) * 0.32 + hsh(i + 2) * 0.1, 0.1 + Math.floor(i / 4) * 0.18, 0.75 + hsh(i + 5) * 0.3); g.rotation.y = hsh(i) * 2; PARK.add(g); EMP.push(g); } })();
 function pile(n){ EMP.forEach((g, i) => g.visible = i < n); }
 function seatPose(r, x, t, k){ bRest(r, t, k); place(r, x, 0, 0.05, 0); sit(r, BY); r.legs[0].rotation.x = -1.5; r.legs[1].rotation.x = -1.5; }
-function drink(u){ ben.sh[1].rotation.set(lerp(-0.9, -2.2, u), 0, 0.35); ben.el[1].rotation.x = lerp(-0.6, -1.0, u); ben.head.rotation.x = -0.35 * u; }
+function drink(u){ ben.sh[1].rotation.set(lerp(-0.9, -1.85, u), 0, lerp(0, -0.5, u)); ben.el[1].rotation.x = lerp(-0.6, -1.45, u); ben.head.rotation.x = -0.3 * u; }
 function swell(k){ ben.torso.scale.set(1 + 0.45 * k, 1 + 0.12 * k, 1 + 0.55 * k); ben.head.scale.setScalar(1 + 0.12 * k); ben.legs.forEach(l => l.scale.set(1 + 0.25 * k, 1, 1 + 0.25 * k)); }
 
 /* KAMERA + Zustand */
@@ -308,7 +308,7 @@ const SCN = [
   { t: 31.25, set: PARK, mood: MOOD.park, hud: () => ['WASSERVERGIFTUNG', 'MEDIZINISCH: HYPONATRIÄMIE'],
     upd(lt){ dT = T; base(T); BOT.visible = false; pile(8); swell(0.25 * (1 - seg(T, 33.0, 35.5))); eyeS = 0.7; bFace(ben, 0.4, 0.1); ben.torso.rotation.x = 0.25; ben.head.rotation.x = 0.3;
       toxK = E.out(seg(T, 31.4, 31.7)) * (1 - seg(T, 35.6, 35.9));
-      camW(E.io(seg(lt, 0, 4.8)), [-2.6, 3.0, 5.4, 0, 2.2, 0, 44], [-2.2, 2.9, 4.8, 0, 2.2, 0, 44]); camFin(); } },
+      camW(E.io(seg(lt, 0, 4.8)), [-1.2, 3.2, 7.6, 0.2, 2.2, 0, 44], [-1.0, 3.1, 7.0, 0.3, 2.2, 0, 44]); camFin(); } },
   // Und Ben? trinkt nach Durst
   { t: 36.05, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'TRINKT NACH DURST'],
     upd(lt){ dT = T; base(T); pile(8); BOT.scale.setScalar(0.7); const b = bump(T, 36.45, 37.2); eyeS = 1 + 0.4 * b; bFace(ben, -0.6 * b, 0.6 * b); ben.head.rotation.y = -0.15 - 0.5 * b;

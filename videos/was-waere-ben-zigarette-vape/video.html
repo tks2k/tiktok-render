@@ -31,7 +31,7 @@ const CM = THREE.ColorManagement; if (CM){ if ('legacyMode' in CM) CM.legacyMode
 /* =========================================================
    GRUNDSETUP
    ========================================================= */
-const W = 1080, H = 1920, END = 23.7;
+const W = 1080, H = 1920, END = 48.9;
 const out = document.getElementById('out'), g2 = out.getContext('2d');
 const ui = document.getElementById('ui'), recdot = document.getElementById('recdot');
 const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, p) => a + (b - a) * p;
@@ -279,48 +279,73 @@ function tip(){ EMB.updateWorldMatrix(true, false); return EMB.getWorldPosition(
 /* KAMERA + Zustand */
 const cL = new THREE.Vector3();
 let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
-let chemK = 0, lungK = 0, tarK = 0, vapeK = 0, nicK = 0, folK = 0, quitK = 0;
+let chemK = 0, lungK = 0, tarK = 0, vapeK = 0, nicK = 0, folK = 0, quitK = 0, coK = 0, cilK = 0, hotK = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 const HOOK = [[0.2, 2.9, 7.8, 0, 3.1, 0, 46], [0.2, 2.9, 7.4, 0, 3.1, 0, 46]];
-function base(t){ show(ben, PAL); seatPose(ben, 0.75, t, 0); seatPose(PAL, -0.75, t, 2); CIG.visible = true; CA.position.set(0, 0, 0); CA.rotation.set(0, 0, 0); CB.position.set(0, 0, 0); CB.rotation.set(0, 0, 0); bigCloud(0, t);
+function base(t){ show(ben, PAL); seatPose(ben, 0.75, t, 0); seatPose(PAL, -0.75, t, 2); CIG.visible = true; EMB.scale.setScalar(1); CA.position.set(0, 0, 0); CA.rotation.set(0, 0, 0); CB.position.set(0, 0, 0); CB.rotation.set(0, 0, 0); bigCloud(0, t);
   ben.head.rotation.y = -0.15; PAL.head.rotation.y = 0.15; }
 function scenePuffs(t, cig, vap){ smokeAt(SMK, tip(), t, 0.45, 1.6, 0.5, 0.5, cig); smokeAt(VCL, mouth(PAL), t, 0.35, 1.4, 0.9, 1.0, vap); }
 function hookScene(t){ base(t); const u = 0.5 + 0.5 * Math.sin(t * 1.6); benSmoke(t, u); palVape(t, 1 - u); eyeS = 0.85; bFace(ben, 0.2, 0.05); bFace(PAL, 0.4, 0.1); scenePuffs(t, true, true); }
 
-/* SZENEN (Tempo 1,08, mit Pausen für "BEN!") */
+/* SZENEN (Tempo 1,08, 4x "BEN!" in Pausen: 3.47 / 12.86 / 33.14 / 41.71) */
+function cigOnly(){ scenePuffs(T, true, false); VCL.forEach(m => m.visible = false); }
+function vapOnly(){ scenePuffs(T, false, true); SMK.forEach(m => m.visible = false); }
 const SCN = [
   { t: 0, set: PARK, mood: MOOD.park, hook: 1,
-    upd(lt){ dT = T; hookScene(T); camW(E.io(seg(lt, 0, 4.26)), HOOK[0], [0.3, 2.8, 6.8, 0, 2.9, 0, 46]); camFin(); } },
-  { t: 4.26, set: PARK, mood: MOOD.park, hud: () => ['DIE ZIGARETTE', 'ÜBER 7.000 CHEMIKALIEN'],
-    upd(lt){ dT = T; base(T); benSmoke(T, 0.55 + 0.45 * Math.sin(T * 1.8)); palVape(T, 0); eyeS = 0.85; bFace(ben, 0.2, 0.05); scenePuffs(T, true, false); VCL.forEach(m => m.visible = false);
-      chemK = E.out(seg(T, 4.5, 4.8)) * (1 - seg(T, 9.15, 9.34));
-      camW(E.io(seg(lt, 0, 5.08)), [2.6, 3.0, 4.6, 0.8, 2.6, 0, 44], [2.0, 2.9, 4.0, 0.8, 2.7, 0, 44]); camFin(); } },
-  { t: 9.34, set: PARK, mood: MOOD.park, hud: () => ['TEER', 'VERKLEBT DIE LUNGE'],
-    upd(lt){ dT = T; base(T); const c = bump(T, 10.95, 11.9); benSmoke(T, 0.3 * (1 - c)); ben.torso.rotation.x = 0.35 * c + 0.08 * Math.sin(T * 30) * c; eyeS = c > 0.2 ? 0.15 : 0.9; bFace(ben, -0.8 * c, 0.8 * c); palVape(T, 0);
-      scenePuffs(T, true, false); VCL.forEach(m => m.visible = false); lungK = E.out(seg(T, 9.45, 9.75)) * (1 - seg(T, 11.9, 12.06)); tarK = seg(T, 9.6, 10.8);
-      camW(E.io(seg(lt, 0, 2.72)), [1.6, 2.8, 5.6, 0.6, 2.5, 0, 46], [1.4, 2.7, 5.2, 0.6, 2.5, 0, 46]); camFin(0.012 * bump(T, 10.95, 11.6)); } },
-  { t: 12.06, set: PARK, mood: MOOD.park, hud: () => T < 14.6 ? ['DIE VAPE', 'KEIN TEER'] : ['ABER', 'NICHT HARMLOS'],
-    upd(lt){ dT = T; base(T); benSmoke(T, 0); palVape(T, T < 16.4 ? 0.55 + 0.45 * Math.sin(T * 1.8) : 1 - seg(T, 16.4, 16.8)); eyeS = 1; bFace(PAL, 0.5, 0.1);
-      scenePuffs(T, false, true); SMK.forEach(m => m.visible = false); const k = E.out(seg(T, 16.8, 17.6)); bigCloud(k, T); bFace(ben, -0.6 * k, 0.3 * k);
-      vapeK = E.out(seg(T, 12.3, 12.6)) * (1 - seg(T, 16.5, 16.7));
-      camW(E.io(seg(lt, 0, 5.76)), [-2.4, 3.0, 4.8, -0.6, 2.6, 0, 44], [-0.6, 2.8, 5.6, 0, 2.5, 0, 46]); camFin(); } },
-  { t: 17.82, set: PARK, mood: MOOD.park, hud: () => ['NIKOTIN', 'MACHT SÜCHTIG – BEI BEIDEN'],
-    upd(lt){ dT = T; base(T); bigCloud(1 - E.io(seg(T, 17.82, 18.8)), T); const u = 0.5 + 0.5 * Math.sin(T * 2.0); benSmoke(T, u); palVape(T, 1 - u); scenePuffs(T, true, true);
-      const r = bump(T, 20.55, 21.4); ben.head.rotation.y = -0.15 - 0.6 * r; ben.head.rotation.x = 0.35 * r; eyeS = 1 + 0.4 * r; bFace(ben, -0.5 * r, 0.3 * r); bFace(PAL, 0.3, 0.1);
-      nicK = E.out(seg(T, 18.0, 18.3)) * (1 - seg(T, 21.3, 21.5));
-      camW(E.io(seg(lt, 0, 3.68)), [0.2, 2.7, 7.0, 0, 2.4, 0, 46], [0.2, 2.6, 6.2, 0, 2.4, 0, 46]); camFin(); } },
-  { t: 21.5, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'HÖRT EINFACH AUF'],
-    upd(lt){ dT = T; base(T); palVape(T, 0); const s = E.out(seg(T, 21.9, 22.3)), f = seg(T, 22.4, 23.0);
+    upd(lt){ dT = T; hookScene(T); const b = bump(T, 3.45, 4.2); ben.head.rotation.y = -0.15 - 0.5 * b; eyeS = 0.85 + 0.5 * b;
+      camW(E.io(seg(lt, 0, 4.4)), HOOK[0], [0.3, 2.8, 6.8, 0, 2.9, 0, 46]); camFin(0.01 * bump(T, 3.45, 3.9)); } },
+  // Glut: 800 Grad
+  { t: 4.4, set: PARK, mood: MOOD.park, hud: () => ['DIE ZIGARETTE', 'GLÜHT MIT ÜBER 800 °C'],
+    upd(lt){ dT = T; base(T); const u = 0.75 + 0.25 * Math.sin(T * 1.4); benSmoke(T, u); palVape(T, 0); eyeS = 0.85; bFace(ben, 0.2, 0.05); cigOnly();
+      const g = bump(T, 5.4, 7.3); EMB.scale.set(1 + 0.4 * g, 1 + 1.4 * g, 1 + 0.4 * g); EMB.material.color.setRGB(1, 0.42 + 0.3 * g * (0.5 + 0.5 * Math.sin(T * 9)), 0.12);
+      hotK = E.out(seg(T, 5.4, 5.8)) * (1 - seg(T, 7.2, 7.45));
+      camW(E.io(seg(lt, 0, 3.1)), [2.2, 3.1, 3.2, 1.0, 2.9, 0.2, 40], [1.9, 3.0, 2.8, 1.0, 2.9, 0.2, 38]); camFin(); } },
+  // 7.000 Chemikalien
+  { t: 7.45, set: PARK, mood: MOOD.park, hud: () => ['DIE ZIGARETTE', 'ÜBER 7.000 CHEMIKALIEN'],
+    upd(lt){ dT = T; base(T); benSmoke(T, 0.55 + 0.45 * Math.sin(T * 1.8)); palVape(T, 0); eyeS = 0.85; bFace(ben, 0.2, 0.05); cigOnly();
+      const b = bump(T, 12.85, 13.7); ben.head.rotation.y = -0.15 - 0.55 * b; eyeS = 0.85 + 0.5 * b; bFace(ben, -0.4 * b, 0.4 * b);
+      chemK = E.out(seg(T, 7.6, 7.9)) * (1 - seg(T, 12.6, 12.8));
+      camW(E.io(seg(lt, 0, 6.7)), [2.6, 3.0, 4.6, 0.8, 2.6, 0, 44], [2.0, 2.9, 4.0, 0.8, 2.7, 0, 44]); camFin(0.008 * bump(T, 12.85, 13.3)); } },
+  // Kohlenmonoxid im Blut
+  { t: 14.15, set: PARK, mood: MOOD.park, hud: () => ['KOHLENMONOXID', 'VERDRÄNGT DEN SAUERSTOFF'],
+    upd(lt){ dT = T; base(T); benSmoke(T, 0.5 + 0.5 * Math.sin(T * 1.6)); palVape(T, 0); cigOnly(); eyeS = lerp(0.9, 0.6, seg(T, 15.5, 16.5)); bFace(ben, -0.2, 0.2);
+      coK = E.out(seg(T, 14.3, 14.6)) * (1 - seg(T, 16.7, 16.9));
+      camW(E.io(seg(lt, 0, 2.75)), [-0.4, 2.9, 6.4, 0.3, 2.6, 0, 46], [-0.2, 2.8, 5.8, 0.4, 2.6, 0, 46]); camFin(); } },
+  // Teer + Flimmerhärchen
+  { t: 16.9, set: PARK, mood: MOOD.park, hud: () => ['TEER', 'LÄHMT DIE FLIMMERHÄRCHEN'],
+    upd(lt){ dT = T; base(T); const c = bump(T, 19.7, 20.55); benSmoke(T, 0.3 * (1 - c)); ben.torso.rotation.x = 0.35 * c + 0.08 * Math.sin(T * 30) * c; eyeS = c > 0.2 ? 0.15 : 0.9; bFace(ben, -0.8 * c, 0.8 * c); palVape(T, 0); cigOnly();
+      lungK = E.out(seg(T, 17.0, 17.3)) * (1 - seg(T, 20.4, 20.6)); tarK = seg(T, 17.1, 18.6); cilK = lungK;
+      camW(E.io(seg(lt, 0, 3.7)), [1.6, 2.8, 5.6, 0.6, 2.5, 0, 46], [1.4, 2.7, 5.2, 0.6, 2.5, 0, 46]); camFin(0.012 * bump(T, 19.7, 20.3)); } },
+  // Vape: verdampft statt verbrennt
+  { t: 20.6, set: PARK, mood: MOOD.park, hud: () => ['DIE VAPE', 'VERDAMPFT STATT VERBRENNT'],
+    upd(lt){ dT = T; base(T); benSmoke(T, 0); palVape(T, 0.55 + 0.45 * Math.sin(T * 1.8)); eyeS = 1; bFace(PAL, 0.5, 0.1); vapOnly(); PAL.head.rotation.y = 0.35;
+      vapeK = E.out(seg(T, 20.8, 21.1)) * (1 - seg(T, 26.05, 26.25));
+      camW(E.io(seg(lt, 0, 5.7)), [-2.4, 3.0, 4.8, -0.6, 2.6, 0, 44], [-2.0, 2.9, 4.2, -0.6, 2.6, 0, 42]); camFin(); } },
+  // aber nicht harmlos: Partikel + Metalle, dann Wolke
+  { t: 26.3, set: PARK, mood: MOOD.park, hud: () => ['ABER', 'NICHT HARMLOS'],
+    upd(lt){ dT = T; base(T); benSmoke(T, 0); palVape(T, T < 32.5 ? 0.55 + 0.45 * Math.sin(T * 1.8) : 1 - seg(T, 32.5, 32.9)); eyeS = 1; bFace(PAL, 0.5, 0.1);
+      vapOnly(); const k = E.out(seg(T, 32.9, 33.7)); bigCloud(k, T); bFace(ben, -0.6 * k, 0.3 * k);
+      vapeK = E.out(seg(T, 26.35, 26.6)) * (1 - seg(T, 32.6, 32.85));
+      camW(E.io(seg(lt, 0, 8.1)), [-0.9, 2.9, 6.0, -0.2, 2.6, 0, 46], [-0.5, 2.8, 5.4, 0, 2.5, 0, 46]); camFin(); } },
+  // Nikotin: Sucht, Gefäße, Puls
+  { t: 34.4, set: PARK, mood: MOOD.park, hud: () => T < 37.45 ? ['NIKOTIN', 'MACHT SÜCHTIG – BEI BEIDEN'] : ['NIKOTIN', 'STRESS FÜRS HERZ'],
+    upd(lt){ dT = T; base(T); bigCloud(1 - E.io(seg(T, 34.4, 35.4)), T); const u = 0.5 + 0.5 * Math.sin(T * 2.0); benSmoke(T, u); palVape(T, 1 - u); scenePuffs(T, true, true); bFace(PAL, 0.3, 0.1); eyeS = 0.9;
+      nicK = E.out(seg(T, 34.6, 34.9)) * (1 - seg(T, 40.6, 40.85));
+      camW(E.io(seg(lt, 0, 6.45)), [0.2, 2.7, 7.0, 0, 2.4, 0, 46], [0.2, 2.6, 6.0, 0, 2.4, 0, 46]); camFin(); } },
+  // Und Ben? Hört auf.
+  { t: 40.85, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'HÖRT EINFACH AUF'],
+    upd(lt){ dT = T; base(T); palVape(T, 0); const r = bump(T, 41.6, 42.5), s = E.out(seg(T, 42.95, 43.35)), f = seg(T, 43.45, 44.05);
       ben.sh[1].rotation.set(-1.1, 0, 0.35); ben.el[1].rotation.x = -0.8; ben.sh[0].rotation.set(-1.0, 0, -0.1); ben.el[0].rotation.x = -0.9;
-      CA.rotation.z = 0.9 * s; CA.position.set(0.06 * s - 0.0, 0.25 * f, 0); CB.rotation.z = -0.9 * s; CB.position.set(-0.05 * s, -0.3 * f, 0);
-      smokeAt(SMK, tip(), T, 0.45, 1.6, 0.5, 0.5, T < 22.0); VCL.forEach(m => m.visible = false); eyeS = 1; bFace(ben, 0.9 * s, 0.3); bFace(PAL, -0.3, 0.3); PAL.head.rotation.y = 0.5;
-      quitK = E.out(seg(T, 22.0, 22.3)) * (1 - seg(T, 23.25, 23.4));
-      camW(E.io(seg(lt, 0, 1.9)), [1.4, 2.8, 4.4, 0.7, 2.6, 0, 44], [1.2, 2.8, 4.0, 0.7, 2.6, 0, 44]); camFin(); } },
-  { t: 23.4, set: PARK, mood: MOOD.park, loopin: 1,
+      ben.head.rotation.y = -0.15 + 0.15 * r; ben.head.rotation.x = -0.1 * r;
+      CA.rotation.z = 0.9 * s; CA.position.set(0.06 * s, 0.25 * f, 0); CB.rotation.z = -0.9 * s; CB.position.set(-0.05 * s, -0.3 * f, 0);
+      smokeAt(SMK, tip(), T, 0.45, 1.6, 0.5, 0.5, T < 43.0); VCL.forEach(m => m.visible = false); eyeS = 1 + 0.3 * r; bFace(ben, T > 43.0 ? 0.9 * s : 0.3 * r, 0.3); bFace(PAL, -0.3, 0.3); PAL.head.rotation.y = T > 43.0 ? 0.5 : 0.15;
+      quitK = E.out(seg(T, 43.5, 43.8)) * (1 - seg(T, 48.2, 48.45));
+      camW(E.io(seg(lt, 0, 7.6)), [1.4, 2.8, 4.4, 0.7, 2.6, 0, 44], [1.1, 2.8, 3.9, 0.7, 2.6, 0, 44]); camFin(0.008 * bump(T, 41.7, 42.1)); } },
+  { t: 48.5, set: PARK, mood: MOOD.park, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];
-const SUBS = [{"s": 4.26, "e": 5.4, "w": [["EINE", 4.26], ["ZIGARETTE:", 4.44]]}, {"s": 5.4, "e": 7.34, "w": [["ÜBER", 5.4], ["7.000", 5.64], ["CHEMIKALIEN,", 6.36]]}, {"s": 7.34, "e": 8.18, "w": [["RUND", 7.34], ["70", 7.5], ["DAVON", 7.74]]}, {"s": 8.18, "e": 9.34, "w": [["KREBSERREGEND.", 8.18]]}, {"s": 9.34, "e": 12.02, "w": [["TEER", 9.34], ["VERKLEBT", 9.66], ["BENS", 10.1], ["LUNGE.", 10.42]]}, {"s": 12.06, "e": 12.8, "w": [["DIE", 12.06], ["VAPE:", 12.2]]}, {"s": 12.8, "e": 13.76, "w": [["KEIN", 12.8], ["VERBRENNEN,", 12.98]]}, {"s": 13.76, "e": 14.7, "w": [["KEIN", 13.76], ["TEER.", 14.0]]}, {"s": 14.7, "e": 15.64, "w": [["WENIGER", 14.7], ["SCHÄDLICH,", 14.94]]}, {"s": 15.64, "e": 17.72, "w": [["ABER", 15.64], ["NICHT", 15.86], ["HARMLOS.", 16.12]]}, {"s": 17.82, "e": 19.16, "w": [["DENN", 17.82], ["BEIDE", 18.0], ["LIEFERN", 18.32], ["NIKOTIN,", 18.6]]}, {"s": 19.16, "e": 21.5, "w": [["UND", 19.16], ["DAS", 19.5], ["MACHT", 19.72], ["SÜCHTIG.", 19.92]]}, {"s": 21.5, "e": 21.98, "w": [["UND", 21.5], ["BEN?", 21.74]]}, {"s": 21.98, "e": 23.35, "w": [["HÖRT", 21.98], ["EINFACH", 22.62], ["AUF.", 22.98]]}];
+const SUBS = [{"s": 4.43, "w": [["DIE", 4.43], ["ZIGARETTE", 4.56], ["GLÜHT", 4.96]], "e": 5.37}, {"s": 5.37, "w": [["MIT", 5.37], ["ÜBER", 5.67], ["800 GRAD.", 5.96]], "e": 6.71}, {"s": 7.52, "w": [["DABEI", 7.52], ["ENTSTEHEN", 7.8], ["ÜBER", 8.26]], "e": 8.63}, {"s": 8.63, "w": [["7.000", 8.63], ["CHEMIKALIEN,", 9.41]], "e": 10.16}, {"s": 10.54, "w": [["RUND", 10.54], ["70", 10.81], ["DAVON", 11.17], ["KREBSERREGEND.", 11.72]], "e": 12.47}, {"s": 12.86, "e": 13.71, "w": [["BEN!", 12.86]], "ben": 1}, {"s": 14.24, "w": [["KOHLENMONOXID", 14.24], ["VERDRÄNGT", 14.96], ["DEN", 15.37]], "e": 15.59}, {"s": 15.59, "w": [["SAUERSTOFF", 15.59], ["IM", 16.02], ["BLUT.", 16.24]], "e": 16.89}, {"s": 16.89, "w": [["UND", 16.89], ["TEER", 17.11], ["LÄHMT", 17.7]], "e": 17.93}, {"s": 17.93, "w": [["DIE", 17.93], ["FLIMMERHÄRCHEN,", 18.09]], "e": 18.84}, {"s": 18.89, "w": [["DIE", 18.89], ["BENS", 19.04], ["LUNGE", 19.31]], "e": 19.57}, {"s": 19.57, "w": [["SAUBER", 19.57], ["HALTEN.", 19.91]], "e": 20.66}, {"s": 20.7, "w": [["DIE", 20.7], ["VAPE", 20.91], ["VERBRENNT", 21.09], ["NICHTS,", 21.52]], "e": 22.13}, {"s": 22.13, "w": [["SIE", 22.13], ["VERDAMPFT", 22.22], ["NUR", 22.67]], "e": 22.87}, {"s": 22.87, "w": [["EINE", 22.87], ["FLÜSSIGKEIT.", 23.0]], "e": 23.75}, {"s": 24.19, "w": [["KEIN", 24.19], ["TEER,", 24.57], ["KEIN", 25.19], ["KOHLENMONOXID.", 25.46]], "e": 26.21}, {"s": 26.3, "w": [["NACH", 26.3], ["HEUTIGEM", 27.04], ["WISSEN", 27.44]], "e": 27.83}, {"s": 27.83, "w": [["WENIGER", 27.83], ["SCHÄDLICH,", 28.24]], "e": 28.83}, {"s": 28.83, "w": [["ABER", 28.83], ["NICHT", 29.11], ["HARMLOS:", 29.37]], "e": 30.12}, {"s": 30.31, "w": [["DER", 30.31], ["DAMPF", 30.43], ["ENTHÄLT", 30.65], ["FEINE", 31.07]], "e": 31.46}, {"s": 31.46, "w": [["PARTIKEL", 31.46], ["UND", 31.94], ["METALLE.", 32.39]], "e": 33.14}, {"s": 33.14, "e": 33.99, "w": [["BEN!", 33.14]], "ben": 1}, {"s": 34.56, "w": [["UND", 34.56], ["BEIDE", 34.85], ["LIEFERN", 35.09], ["NIKOTIN.", 35.39]], "e": 36.14}, {"s": 36.33, "w": [["DAS", 36.33], ["MACHT", 36.5], ["ABHÄNGIG,", 36.7]], "e": 37.45}, {"s": 37.5, "w": [["VERENGT", 37.5], ["DIE", 37.82], ["GEFÄSSE", 38.02]], "e": 38.39}, {"s": 38.39, "w": [["UND", 38.39], ["LÄSST", 38.74], ["DAS", 38.93]], "e": 39.15}, {"s": 39.15, "w": [["HERZ", 39.15], ["SCHNELLER", 39.41], ["SCHLAGEN.", 39.74]], "e": 40.49}, {"s": 40.96, "w": [["UND", 40.96], ["BEN?", 41.13]], "e": 41.7}, {"s": 41.71, "e": 42.56, "w": [["BEN!", 41.71]], "ben": 1}, {"s": 42.89, "w": [["HÖRT", 42.89], ["AUF.", 43.04]], "e": 43.67}, {"s": 43.67, "w": [["NACH", 43.67], ["20", 43.81], ["MINUTEN", 44.13]], "e": 44.57}, {"s": 44.57, "w": [["SINKT", 44.57], ["SEIN", 44.89], ["PULS.", 45.11]], "e": 45.7}, {"s": 45.7, "w": [["NACH", 45.7], ["EINEM", 45.85], ["JAHR", 46.07]], "e": 46.44}, {"s": 46.44, "w": [["IST", 46.44], ["SEIN", 46.78], ["HERZINFARKT-", 46.98]], "e": 47.5}, {"s": 47.5, "w": [["RISIKO", 47.5], ["HALBIERT.", 47.96]], "e": 48.45}];
 
 function proj(v){ V3.copy(v).project(cam); return V3.z < 1 ? [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H] : null; }
 function benMark(){ if (eyeS !== null) ben.eyes[0].scale.y = eyeS; ben.eyes[1].scale.y = 0.12; ben.eyes[1].position.y = 0.53; }
@@ -381,19 +406,54 @@ function flame(x, y, s, a){ g2.save(); g2.globalAlpha = a; g2.translate(x, y); c
 
 function chip(x, y, w, h){ g2.fillStyle = 'rgba(4,14,28,0.74)'; g2.beginPath(); g2.roundRect(x - w / 2, y - h / 2, w, h, 26); g2.fill(); }
 function bar(x, y, w, h, k, col){ g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(x, y, w, h); g2.fillStyle = col; g2.fillRect(x, y, w * k, h); }
-function drawChem(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 220); const k = E.out(seg(T, 5.0, 6.3));
-  txt(Math.round(7000 * k).toLocaleString('de-DE').replace(',', '.') + ' CHEMIKALIEN', W / 2, cy - 40, 54, '#ffffff'); g2.globalAlpha = a * seg(T, 7.3, 7.6); txt('~70 DAVON KREBSERREGEND', W / 2, cy + 40, 44, '#ff6a4a'); g2.restore(); }
+function drawHot(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 220); const k = E.out(seg(T, 5.6, 6.6));
+  flame(W / 2 - 330, cy + 10, 70, 1); const tx = W / 2 - 230, tw = 520; bar(tx, cy - 20, tw, 40, k, '#ff6a20'); txt(Math.round(800 * k) + ' °C', W / 2 + 30, cy - 70, 58, '#ffd23c');
+  txt('HEISSER ALS EIN PIZZAOFEN', W / 2 + 30, cy + 70, 34, '#ffffff'); g2.restore(); }
+function drawChem(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 220); const k = E.out(seg(T, 8.6, 9.9));
+  txt(Math.round(7000 * k).toLocaleString('de-DE').replace(',', '.') + ' CHEMIKALIEN', W / 2, cy - 40, 54, '#ffffff'); g2.globalAlpha = a * seg(T, 10.5, 10.8); txt('~70 DAVON KREBSERREGEND', W / 2, cy + 40, 44, '#ff6a4a'); g2.restore(); }
+function drawCO(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 260);
+  txt('ROTE BLUTKÖRPERCHEN', W / 2, cy - 92, 30, '#ffd23c');
+  for (let i = 0; i < 6; i++){ const x = W / 2 - 350 + i * 140, y = cy + 5 + 6 * Math.sin(T * 3 + i), co = seg(T, 15.0 + i * 0.22, 15.3 + i * 0.22);
+    g2.beginPath(); g2.ellipse(x, y, 58, 42, 0, 0, PI * 2); g2.fillStyle = '#d8323a'; g2.fill(); g2.lineWidth = 5; g2.strokeStyle = '#0b1220'; g2.stroke();
+    g2.beginPath(); g2.ellipse(x, y, 30, 18, 0, 0, PI * 2); g2.fillStyle = '#a82028'; g2.fill();
+    const lb = co > 0.5 ? 'CO' : 'O₂', sc = 1 - Math.abs(co - 0.5) * 0; g2.globalAlpha = a; txt(lb, x, y - 2, 30, co > 0.5 ? '#9aa0a8' : '#7fe0ff'); }
+  g2.globalAlpha = a * seg(T, 16.0, 16.3); txt('WENIGER SAUERSTOFF FÜR BEN', W / 2, cy + 95, 30, '#ffffff'); g2.restore(); }
 function lung(cx, cy, s, dark, dots, dcol){ g2.save(); [-1, 1].forEach(d => { g2.beginPath(); g2.ellipse(cx + d * 70 * s, cy + 20 * s, 60 * s, 110 * s, d * 0.12, 0, PI * 2); g2.fillStyle = `rgb(${Math.round(lerp(240, 110, dark))},${Math.round(lerp(150, 80, dark))},${Math.round(lerp(160, 60, dark))})`; g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke(); });
   g2.fillStyle = '#e8d8d0'; g2.fillRect(cx - 9 * s, cy - 130 * s, 18 * s, 70 * s); g2.strokeRect(cx - 9 * s, cy - 130 * s, 18 * s, 70 * s);
   for (let i = 0; i < dots; i++){ const d = i % 2 ? 1 : -1; g2.fillStyle = dcol; g2.beginPath(); g2.arc(cx + d * (40 + hsh(i) * 50) * s, cy + (-60 + hsh(i + 7) * 160) * s, (5 + hsh(i + 3) * 9) * s, 0, PI * 2); g2.fill(); } g2.restore(); }
-function drawLung(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; chip(W / 2, 700, 700, 420); lung(W / 2, 710, 1.25, 0.65 * tarK, Math.round(34 * tarK), 'rgba(40,24,10,0.85)'); txt('RAUCHER-LUNGE', W / 2, 870, 40, '#ffd23f'); g2.restore(); }
-function drawVape(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 220);
-  txt('✓ KEIN TEER, KEIN VERBRENNEN', W / 2, cy - 40, 46, '#4fd18a'); g2.globalAlpha = a * seg(T, 14.6, 14.9); txt('✗ AEROSOL MIT SCHADSTOFFEN', W / 2, cy + 40, 44, '#ff6a4a'); g2.restore(); }
-function drawNic(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 230); const k = E.out(seg(T, 18.3, 19.6));
-  txt('ZIGARETTE', W / 2 - 400, cy - 55, 36, '#ffffff', 'left'); bar(W / 2 - 120, cy - 74, 400, 36, 0.9 * k, '#ff8a4a');
-  txt('VAPE', W / 2 - 400, cy + 15, 36, '#ffffff', 'left'); bar(W / 2 - 120, cy - 4, 400, 36, 0.85 * k, '#ff8a4a'); txt('NIKOTIN → ABHÄNGIGKEIT', W / 2, cy + 82, 30, '#ffd23f'); g2.restore(); }
-function drawQuit(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 200);
-  txt('AUFHÖREN LOHNT SICH', W / 2, cy - 30, 56, '#4fd18a'); txt('SCHON NACH 1 JAHR: HERZRISIKO HALBIERT', W / 2, cy + 45, 30, '#ffffff'); g2.restore(); }
+function drawLung(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; chip(W / 2, 745, 700, 420); lung(W / 2, 755, 1.25, 0.65 * tarK, Math.round(34 * tarK), 'rgba(40,24,10,0.85)'); txt('RAUCHER-LUNGE', W / 2, 915, 40, '#ffd23f'); g2.restore(); }
+function drawCilia(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1700; chip(W / 2, cy, 880, 220); const p = seg(T, 18.0, 19.0);
+  g2.fillStyle = '#f0b0b8'; g2.fillRect(W / 2 - 400, cy + 30, 800, 34); g2.lineWidth = 8; g2.lineCap = 'round';
+  for (let i = 0; i < 22; i++){ const x = W / 2 - 385 + i * 36.5, amp = 0.6 * (1 - p), ang = amp * Math.sin(T * 9 - i * 0.6); g2.strokeStyle = p > 0.3 && hsh(i) < p ? '#3a2614' : '#e06a7a';
+    g2.beginPath(); g2.moveTo(x, cy + 30); g2.quadraticCurveTo(x + Math.sin(ang) * 30, cy - 10, x + Math.sin(ang * 1.4) * 50, cy - 50 + (p * 12)); g2.stroke(); }
+  g2.lineCap = 'butt'; txt(p < 0.5 ? 'FLIMMERHÄRCHEN PUTZEN' : 'TEER → GELÄHMT', W / 2, cy - 80, 34, p < 0.5 ? '#4fd18a' : '#ff6a4a'); g2.restore(); }
+function drawVape(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 240);
+  if (T < 26.3){ txt('ZIGARETTE: VERBRENNT', W / 2, cy - 70, 38, '#ff8a4a'); txt('VAPE: VERDAMPFT', W / 2, cy - 15, 38, '#7fe0ff');
+    g2.globalAlpha = a * seg(T, 24.1, 24.4); txt('✓ KEIN TEER   ✓ KEIN CO', W / 2, cy + 65, 42, '#4fd18a'); }
+  else { const k = seg(T, 26.4, 29.0); txt('SCHÄDLICHKEIT (VERGLEICH)', W / 2, cy - 88, 28, '#ffd23c');
+    txt('ZIGARETTE', W / 2 - 400, cy - 35, 34, '#ffffff', 'left'); bar(W / 2 - 110, cy - 52, 480, 34, 0.95 * E.out(k), '#ff6a4a');
+    txt('VAPE', W / 2 - 400, cy + 15, 34, '#ffffff', 'left'); bar(W / 2 - 110, cy - 2, 480, 34, 0.35 * E.out(k), '#ffb84a');
+    g2.globalAlpha = a * seg(T, 30.3, 30.6); txt('⚠ FEINSTAUB + METALLE IM DAMPF', W / 2, cy + 80, 34, '#ff6a4a');
+    g2.globalAlpha = a * seg(T, 30.3, 30.6); for (let i = 0; i < 18; i++){ const x = W / 2 - 420 + hsh(i) * 840, y = cy - 110 + ((hsh(i + 4) * 220 + T * 30 * (0.5 + hsh(i + 8))) % 220); g2.fillStyle = i % 3 ? 'rgba(200,205,215,0.8)' : 'rgba(150,160,175,0.9)'; g2.beginPath(); g2.arc(x, y, 3 + hsh(i + 2) * 4, 0, PI * 2); g2.fill(); } }
+  g2.restore(); }
+function drawNic(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 240);
+  if (T < 37.45){ const k = E.out(seg(T, 34.9, 36.0)); txt('ZIGARETTE', W / 2 - 400, cy - 60, 36, '#ffffff', 'left'); bar(W / 2 - 120, cy - 78, 400, 36, 0.9 * k, '#ff8a4a');
+    txt('VAPE', W / 2 - 400, cy + 5, 36, '#ffffff', 'left'); bar(W / 2 - 120, cy - 13, 400, 36, 0.85 * k, '#ff8a4a'); g2.globalAlpha = a * seg(T, 36.3, 36.6); txt('NIKOTIN → ABHÄNGIGKEIT', W / 2, cy + 80, 34, '#ffd23f'); }
+  else { const v = E.io(seg(T, 37.6, 38.6)), x0 = W / 2 - 400, x1 = W / 2 - 40, cyv = cy - 10, r = lerp(46, 20, v);
+    g2.fillStyle = '#d8323a'; g2.beginPath(); g2.moveTo(x0, cyv - 46); g2.quadraticCurveTo((x0 + x1) / 2, cyv - r, x1, cyv - 46); g2.lineTo(x1, cyv + 46); g2.quadraticCurveTo((x0 + x1) / 2, cyv + r, x0, cyv + 46); g2.closePath(); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();
+    txt('GEFÄSS ENG', (x0 + x1) / 2, cy + 80, 30, '#ffffff');
+    const bpm = Math.round(lerp(70, 95, E.io(seg(T, 38.6, 40.0)))), rate = bpm / 60, ph = (T * rate) % 1, bt = ph < 0.18 ? Math.sin(ph / 0.18 * PI) : 0;
+    heart(W / 2 + 170, cy - 15, 62 * (1 + 0.2 * bt)); g2.fillStyle = '#ff3b4a'; g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();
+    txt(bpm + ' BPM', W / 2 + 320, cy - 10, 44, '#ffd23c'); txt('PULS ↑', W / 2 + 240, cy + 80, 30, '#ffffff'); }
+  g2.restore(); }
+function drawQuit(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 250);
+  txt('BEN HÖRT AUF', W / 2, cy - 85, 46, '#4fd18a');
+  const k1 = seg(T, 43.7, 44.0), k2 = seg(T, 45.7, 46.0), lx = W / 2 - 360, rx = W / 2 + 360, ly = cy - 20;
+  g2.fillStyle = 'rgba(255,255,255,0.2)'; g2.fillRect(lx, ly - 5, rx - lx, 10); g2.fillStyle = '#4fd18a'; g2.fillRect(lx, ly - 5, (rx - lx) * (0.25 * E.out(k1) + 0.75 * E.out(k2)), 10);
+  [[lx + (rx - lx) * 0.25, k1, '20 MIN', 'PULS SINKT'], [rx, k2, '1 JAHR', 'HERZRISIKO ½']].forEach(([x, k, t1, t2]) => { if (k <= 0) return; g2.globalAlpha = a * k;
+    g2.beginPath(); g2.arc(x, ly, 18, 0, PI * 2); g2.fillStyle = '#4fd18a'; g2.fill(); g2.lineWidth = 5; g2.strokeStyle = '#0b1220'; g2.stroke();
+    txt(t1, x, ly + 50, 34, '#ffffff'); txt(t2, x, ly + 92, 28, '#ffd23c'); });
+  g2.restore(); }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();
@@ -412,7 +472,7 @@ function draw2D(sc, lt, dur){
   g2.globalAlpha = 1; g2.globalCompositeOperation = 'source-over'; g2.drawImage(vig, 0, 0, W, H);
   if (flashA > 0){ g2.fillStyle = `rgba(255,250,240,${Math.min(1, flashA)})`; g2.fillRect(0, 0, W, H); }
   if (fadeBlk > 0){ g2.fillStyle = `rgba(0,0,0,${fadeBlk})`; g2.fillRect(0, 0, W, H); }
-  drawLung(lungK); drawChem(chemK); drawVape(vapeK); drawNic(nicK); drawQuit(quitK); drawFollow(E.out(seg(T, 16.9, 17.25)) * (1 - seg(T, 18.6, 18.9)));
+  drawLung(lungK); drawHot(hotK); drawChem(chemK); drawCO(coK); drawCilia(cilK); drawVape(vapeK); drawNic(nicK); drawQuit(quitK); drawFollow(E.out(seg(T, 35.2, 35.55)) * (1 - seg(T, 37.0, 37.3)));
   if (sc.hud) drawHud(sc.hud());
   if (sc.hook) drawHook(clamp01((dur - lt) / 0.15), 1);
   if (sc.loopin){ const k = clamp01((T - (END - 0.14)) / 0.14); drawHook(k, 1 + 0.25 * (1 - k)); }
@@ -428,7 +488,7 @@ function step(){
   const sc = SCN[i];
   if (i !== curI){ curI = i; SETS.forEach(s => s.visible = s === sc.set); setMood(sc.mood); if (sc.enter) sc.enter(); }
   blurAmt = 0; fadeBlk = 0; flashA = 0; ben.mouth.rotation.z = 0; ben.root.rotation.z = 0;
-  talk = 0; chemK = lungK = tarK = vapeK = nicK = folK = quitK = 0; ben.root.rotation.set(0, 0, 0); curS = sc; curLt = T - sc.t; sc.upd(curLt); benMark();
+  talk = 0; chemK = lungK = tarK = vapeK = nicK = folK = quitK = coK = cilK = hotK = 0; ben.root.rotation.set(0, 0, 0); curS = sc; curLt = T - sc.t; sc.upd(curLt); benMark();
   if (T >= END && !ended) finish();
 }
 let vTrack = null;
@@ -547,7 +607,7 @@ function begin(withRec){
 function showUI(mode){
   ui.classList.remove('hidden');
   if (mode === 'start'){
-    ui.innerHTML = `<h1>Was wäre Ben? – Zigarette vs. Vape</h1><p>9:16 · 1080 × 1920 · ca. 24 s · Sprecher-Spur (ElevenLabs, „Take 1 – Sprecher Airbag“) ab 0:00 drunterlegen</p>
+    ui.innerHTML = `<h1>Was wäre Ben? – Zigarette vs. Vape</h1><p>9:16 · 1080 × 1920 · ca. 49 s · Sprecher-Spur (ElevenLabs, „Take 1 – Sprecher Airbag“) ab 0:00 drunterlegen</p>
       <button class="b1" id="bPlay">▶ Abspielen</button>
       ${window.VideoEncoder ? '<button class="b3" id="bExp">💾 Als MP4-Video exportieren</button><p style="font-size:12px;opacity:.7">Der Export rechnet jedes Bild einzeln. Das Ergebnis läuft flüssig, auch wenn das Handy langsam ist.</p>' : ''}
       <button class="b2" id="bRec">⏺ Live aufnehmen${window.VideoEncoder ? ' (Notlösung)' : ' &amp; speichern'}</button>`;

@@ -321,7 +321,7 @@ const SCN = [
   { t: 10.3, set: SEA, mood: MOOD.sea, hud: () => ['BIS GANZ UNTEN', 'FAST 11.000 METER'],
     upd(lt){ dT = T; base(); deep(lerp(1.1, 2.0, seg(T, 10.3, 13.0))); diveBen(T, 0); snow(T, 6, 0); const on = seg(T, 11.6, 11.9); HL.intensity = 2.2 * on; HLG.visible = on > 0.5; eyeS = 1.3; bFace(ben, -0.2, 0.2);
       depthV = lerp(214, 10900, E.io(seg(T, 10.4, 13.2))); depthK = 1; cmpK = E.out(seg(T, 10.45, 10.75)) * (1 - seg(T, 13.1, 13.35));
-      camW(E.io(seg(lt, 0, 3.05)), [0.6, 4.5, 6.0, 0, -0.4, 0, 50], [0.5, 3.6, 5.4, 0, -0.6, 0, 50]); camFin(); } },
+      camW(E.io(seg(lt, 0, 3.05)), [5.8, 0.8, 7.6, 0, -0.1, 0, 52], [5.0, 0.5, 7.8, 0, -0.2, 0, 52]); camFin(); } },
   { t: 13.35, set: SEA, mood: MOOD.sea, hud: () => ['ÜBER 1000 BAR', T < 16.2 ? 'WASSERDRUCK GANZ UNTEN' : 'KLEINWAGEN AUF JEDEM FINGERNAGEL'],
     upd(lt){ dT = T; base(); seaBed(T); const sq = 0.025 * seg(T, 14.5, 16.0); ben.root.scale.set(1 - sq, 1, 1 - sq); ben.sh[0].rotation.set(-0.3, 0, -0.5); ben.sh[1].rotation.set(-0.3, 0, 0.5); eyeS = 1.4; bFace(ben, -0.9, 0.45);
       depthV = 10900; depthK = 1; presK = E.out(seg(T, 13.6, 13.9)) * (1 - seg(T, 18.0, 18.25));
@@ -329,7 +329,7 @@ const SCN = [
   { t: 18.26, set: SEA, mood: MOOD.sea, hud: () => ['BENS LUNGE', T < 21.0 ? '6 LITER LUFT …' : '… AUF EINEN TEELÖFFEL'],
     upd(lt){ dT = T; base(); seaBed(T); ben.sh[0].rotation.set(-0.6, 0, -0.2); ben.sh[1].rotation.set(-0.6, 0, 0.2); ben.el[0].rotation.x = -1.6; ben.el[1].rotation.x = -1.6; eyeS = 1.3; bFace(ben, -0.6, 0.3);
       depthV = 10900; depthK = 1; lungK = E.out(seg(T, 18.5, 18.8)) * (1 - seg(T, 22.4, 22.65));
-      camW(E.io(seg(lt, 0, 4.39)), [-1.6, -7.0, 6.2, 0, -7.6, 0, 46], [-1.3, -7.2, 5.4, 0, -7.6, 0, 46]); camFin(); } },
+      camW(E.io(seg(lt, 0, 4.39)), [-2.0, -6.7, 7.6, 0, -7.25, 0, 48], [-1.7, -6.8, 6.9, 0, -7.25, 0, 48]); camFin(); } },
   { t: 22.65, set: SEA, mood: MOOD.sea, hud: () => ['NUR IM U-BOOT', 'SPEZIAL-TAUCHBOOTE'],
     upd(lt){ dT = T; base(); BED.visible = true; SUB.visible = true; ben.root.visible = false; deep(2.0); hemi.intensity = 0.25; const dsc = E.out(seg(T, 22.65, 24.9)); SUB.position.set(0, lerp(-2, -6.2, dsc), 0); SUB.rotation.set(0, 0.55, 0); snow(T, 1, -6);
       depthV = 10900; depthK = 1; camW(E.io(seg(lt, 0, 2.85)), [7.6, -3.2, 12.6, 0, -4.8, 0, 50], [7.0, -4.0, 11.8, 0, -5.6, 0, 50]); camFin(); } },

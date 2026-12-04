@@ -288,8 +288,9 @@ const SCAR = new THREE.Group(); ben.head.add(SCAR);
 (function(){ const m = mat(0xa8463f, { roughness: 0.7 }); const s = new THREE.Mesh(rbox(0.075, 0.72, 0.03, 0.012, 1), m); s.position.set(0.25, 0.55, 0.522); s.rotation.z = -0.13; SCAR.add(s);
   for (const y of [0.36, 0.55, 0.74]){ const c = new THREE.Mesh(rbox(0.16, 0.035, 0.03, 0.01, 1), m); c.position.set(0.25 + (y - 0.55) * 0.13, y, 0.528); c.rotation.z = -0.13; SCAR.add(c); } })();
 // Abtauchen: Kopf voraus, Flossenschlag
-function diveBen(t, y){ bRest(ben, t, 0); place(ben, 0, y, 0, PI / 2); ben.root.rotation.x = 0; ben.root.rotation.z = -1.25; ben.legs[0].rotation.x = 0.35 * Math.sin(t * 6); ben.legs[1].rotation.x = -0.35 * Math.sin(t * 6);
-  ben.sh[0].rotation.set(-2.9, 0, -0.1); ben.sh[1].rotation.set(-2.9, 0, 0.1); ben.head.rotation.x = -0.3; }
+function diveBen(t, y){ bRest(ben, t, 0); place(ben, 0, y, 0, PI / 2); ben.root.rotation.order = 'YXZ'; ben.root.rotation.x = 1.05;
+  const w = t * 5.2; [0, 1].forEach(i => { const s = i ? 1 : -1; ben.sh[i].rotation.set(-2.2 + 0.7 * Math.cos(w), 0, s * (0.75 + 0.65 * Math.sin(w))); ben.el[i].rotation.x = -0.8 * Math.max(0, -Math.sin(w)); });
+  ben.legs[0].rotation.x = 0.4 * Math.sin(t * 6); ben.legs[1].rotation.x = -0.4 * Math.sin(t * 6); ben.head.rotation.x = -0.35; }
 
 /* =========================================================
    KAMERA + Zustand
@@ -335,7 +336,7 @@ const SCN = [
       depthV = 10900; depthK = 1; camW(E.io(seg(lt, 0, 3.85)), [7.6, -3.2, 12.6, 0, -4.8, 0, 50], [7.0, -4.0, 11.8, 0, -5.6, 0, 50]); camFin(); } },
   { t: 26.5, set: SEA, mood: MOOD.sea, hud: () => ['UND BEN?', 'BLEIBT BEI 3 METERN'],
     upd(lt){ dT = T; base(); hookBen(T - END); const k = E.io(seg(T, 28.4, END - 0.4));
-      ben.root.rotation.z = lerp(0, -1.25, k); ben.root.rotation.y = lerp(0.2, PI / 2, k); ben.root.position.y = lerp(0.3, 0, k);
+      ben.root.rotation.x = lerp(0, 1.05, k); ben.root.rotation.z = 0; ben.root.rotation.y = lerp(0.2, PI / 2, k); ben.root.position.y = lerp(0.3, 0, k);
       if (k < 1){ const u = 1 - k; ben.sh[0].rotation.set(lerp(ben.sh[0].rotation.x, -0.4 + 0.3 * Math.sin(T * 4), u), 0, lerp(-0.1, -0.7, u)); ben.sh[1].rotation.set(lerp(ben.sh[1].rotation.x, -0.4 - 0.3 * Math.sin(T * 4), u), 0, lerp(0.1, 0.7, u)); ben.head.rotation.x = lerp(-0.3, 0, u); bFace(ben, 0.7 * u, 0.1); }
       depthK = 0; camW(E.io(seg(lt, 0, END - 0.3 - 26.5)), [1.4, 1.9, 9.4, 0, 1.75, 0, 50], HOOK[0]); camFin(); } },
   { t: END - 0.3, set: SEA, mood: MOOD.sea, loopin: 1,

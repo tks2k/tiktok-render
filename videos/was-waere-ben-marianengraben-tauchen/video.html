@@ -336,8 +336,8 @@ const SCN = [
     upd(lt){ dT = T; base(); BED.visible = true; SUB.visible = true; ben.root.visible = false; deep(2.0); hemi.intensity = 0.25; const dsc = E.out(seg(T, 22.65, 25.6)); SUB.position.set(0, lerp(-2, -6.2, dsc), 0); SUB.rotation.set(0, 0.55, 0); snow(T, 1, -6);
       depthV = 10900; depthK = 1; camW(E.io(seg(lt, 0, 3.85)), [7.6, -3.2, 12.6, 0, -4.8, 0, 50], [7.0, -4.0, 11.8, 0, -5.6, 0, 50]); camFin(); } },
   { t: 26.5, set: SEA, mood: MOOD.sea, hud: () => ['UND BEN?', 'BLEIBT BEI 3 METERN'],
-    upd(lt){ dT = T; base(); hookBen(T - END); const k = E.io(seg(T, 28.4, END - 0.4));
-      ben.root.rotation.x = lerp(0, DIVE, k); ben.root.rotation.z = 0; ben.root.rotation.y = lerp(0.2, PI / 2, k); ben.root.position.set(lerp(0, ben.root.position.x, k), lerp(0.3, ben.root.position.y, k), 0);
+    upd(lt){ dT = T; base(); hookBen(T - END); const k = E.io(seg(T, 28.1, END - 0.35));
+      const th = lerp(0, DIVE, k), yw = lerp(0.2, PI / 2, k), cy = lerp(1.4, 0, k); ben.root.rotation.x = th; ben.root.rotation.z = 0; ben.root.rotation.y = yw; ben.root.position.set(-1.1 * Math.sin(th) * Math.sin(yw), cy - 1.1 * Math.cos(th), -1.1 * Math.sin(th) * Math.cos(yw));
       if (k < 1){ const u = 1 - k; ben.sh[0].rotation.set(lerp(ben.sh[0].rotation.x, -0.4 + 0.3 * Math.sin(T * 4), u), 0, lerp(-0.1, -0.7, u)); ben.sh[1].rotation.set(lerp(ben.sh[1].rotation.x, -0.4 - 0.3 * Math.sin(T * 4), u), 0, lerp(0.1, 0.7, u)); ben.head.rotation.x = lerp(-0.3, 0, u); bFace(ben, 0.7 * u, 0.1); }
       depthK = 0; camW(E.io(seg(lt, 0, END - 0.3 - 26.5)), [1.4, 1.9, 9.4, 0, 1.75, 0, 50], HOOK[0]); camFin(); } },
   { t: END - 0.3, set: SEA, mood: MOOD.sea, loopin: 1,

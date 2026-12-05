@@ -347,7 +347,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, flashC = '255,250,240', eyeS = 
 let depthK = 0, deepK = 0, presK = 0, xK = 0, cmpK = 0, lungK = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.03; if (sh){ cam.position.x += Math.sin(T * 41) * sh; cam.position.y += Math.cos(T * 33) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const H0 = [3.0, 2.35, 5.0, 0.75, 1.85, 0, 42], H1 = [2.3, 2.1, 3.9, 0.85, 1.7, 0, 42];
+const H0 = [3.7, 2.05, 7.3, 0.55, 1.95, 0, 40], H1 = [3.0, 1.95, 5.9, 0.7, 1.8, 0, 40];
 const IMP = 0.4;
 
 /* =========================================================
@@ -528,7 +528,7 @@ function ovHook(){
   const f = P[P.length - 1]; if (f) glowDot(f[0], f[1], 90, 'rgba(140,200,255,A)', ba * 0.9);
 }
 function ovMus(){ const a = seg(T, 10.4, 10.7); callout(wp(0.95, 5.3, 0.45), 'MUSKELN', -250, -60, '#ff8a7a', a); callout(wp(0.22, 4.0, 0.04), 'NERV', 230, 70, '#ffd23c', seg(T, 10.7, 11.0)); }
-function ovElb(){ callout(wp(0.5, 0.35, 0.95), 'NERV', -240, -170, '#ffd23c', seg(T, 12.7, 13.0)); callout(wp(0.5, 0.1, 1.25), 'NUR HAUT', -250, 150, '#7ac8ff', seg(T, 14.3, 14.6)); callout(wp(0.4, 0.4, 0.5), 'KNOCHEN', 250, -120, '#ffffff', seg(T, 13.2, 13.5)); }
+function ovElb(){ callout(wp(0.5, 0.35, 0.95), 'NERV', -240, -170, '#ffd23c', seg(T, 12.7, 13.0)); callout(wp(0.5, 0.1, 1.25), 'NUR HAUT', 230, 260, '#7ac8ff', seg(T, 14.3, 14.6)); callout(wp(0.4, 0.4, 0.5), 'KNOCHEN', 250, -120, '#ffffff', seg(T, 13.2, 13.5)); }
 function ovSq(){ if (T < SQ) return; const p = wp(0.5, 0.35, 1.1); if (p){ hitLines(p[0], p[1], 90 + 120 * E.out(seg(T, SQ, SQ + 0.3)), 1 - seg(T, SQ + 0.25, SQ + 0.5)); glowDot(p[0], p[1], 160, 'rgba(255,70,50,A)', 0.8 * (1 - seg(T, 17.6, 18.4))); } }
 
 const vig = document.createElement('canvas'); vig.width = 270; vig.height = 480;

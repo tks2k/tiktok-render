@@ -528,7 +528,7 @@ function ovHook(){
   const f = P[P.length - 1]; if (f) glowDot(f[0], f[1], 90, 'rgba(140,200,255,A)', ba * 0.9);
 }
 function ovMus(){ const a = seg(T, 10.4, 10.7); callout(wp(0.95, 5.3, 0.45), 'MUSKELN', -250, -60, '#ff8a7a', a); callout(wp(0.22, 4.0, 0.04), 'NERV', 230, 70, '#ffd23c', seg(T, 10.7, 11.0)); }
-function ovElb(){ callout(wp(0.5, 0.35, 0.95), 'NERV', -200, -170, '#ffd23c', seg(T, 12.7, 13.0) * (1 - seg(T, 14.1, 14.3))); callout(wp(0.5, 0.25, 1.25), 'NUR HAUT', -180, -190, '#7ac8ff', seg(T, 14.3, 14.6)); callout(wp(0.4, 0.4, 0.5), 'KNOCHEN', 250, -120, '#ffffff', seg(T, 13.2, 13.5)); }
+function ovElb(){ callout(wp(0.5, 0.35, 0.95), 'NERV', -200, -170, '#ffd23c', seg(T, 12.7, 13.0) * (1 - seg(T, 14.1, 14.3))); callout(wp(0.5, 0.25, 1.25), 'NUR HAUT', -180, -190, '#7ac8ff', seg(T, 14.3, 14.6)); callout(wp(0.4, 0.4, 0.5), 'KNOCHEN', -40, -260, '#ffffff', seg(T, 13.2, 13.5)); }
 function ovSq(){ if (T < SQ) return; const p = wp(0.5, 0.35, 1.1); if (p){ hitLines(p[0], p[1], 90 + 120 * E.out(seg(T, SQ, SQ + 0.3)), 1 - seg(T, SQ + 0.25, SQ + 0.5)); glowDot(p[0], p[1], 160, 'rgba(255,70,50,A)', 0.8 * (1 - seg(T, 17.6, 18.4))); } }
 
 const vig = document.createElement('canvas'); vig.width = 270; vig.height = 480;

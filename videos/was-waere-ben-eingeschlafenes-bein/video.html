@@ -269,7 +269,7 @@ function standUp(k){ ben.body.position.y = lerp(0.25, 1.0, k); ben.torso.rotatio
   ben.sh[0].rotation.set(lerp(-0.35, -0.2, k), 0, lerp(0.35, 0.5, k)); ben.sh[1].rotation.set(lerp(-0.35, -0.2, k), 0, lerp(-0.35, -0.5, k)); }
 function endSeq(t){ crossSit(t); const up = E.io(seg(t, 28.0, 28.9)), wob = seg(t, 28.9, 29.6), down = E.io(seg(t, 29.6, 30.15)), bnc = seg(t, 30.15, 30.6);
   const k = up * (1 - down); standUp(k); if (down >= 1){ crossSit(t); }
-  if (up > 0 && down < 1){ const lean = 0.12 * Math.sin(wob * PI * 3) * wob + 0.3 * E.i(seg(t, 29.3, 29.6)); ben.root.rotation.z = -lean * (1 - down); ben.sh[0].rotation.z += 0.9 * wob; ben.sh[1].rotation.z -= 0.9 * wob; bFace(ben, -0.5 * wob, 0.25 * wob); }
+  if (up > 0 && down < 1){ const lean = 0.12 * Math.sin(wob * PI * 3) * wob + 0.3 * Math.pow(seg(t, 29.3, 29.6), 2); ben.root.rotation.z = -lean * (1 - down); ben.sh[0].rotation.z += 0.9 * wob; ben.sh[1].rotation.z -= 0.9 * wob; bFace(ben, -0.5 * wob, 0.25 * wob); }
   if (down >= 1){ ben.body.position.y += 0.06 * Math.sin(bnc * PI) * (1 - bnc); bFace(ben, lerp(-0.5, 0.3, seg(t, 30.6, 30.9)), lerp(0.25, 0.05, seg(t, 30.6, 30.9))); }
   if (t < 28.0){ const lk = E.io(seg(t, 26.9, 27.5)); ben.head.rotation.x = 0.3 * lk; ben.head.rotation.y = 0.2 * lk; bFace(ben, lerp(0.3, -0.2, lk), 0.05); } }
 

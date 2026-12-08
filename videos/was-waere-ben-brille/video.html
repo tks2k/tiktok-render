@@ -323,7 +323,7 @@ const ENTER = [[0.9, 3.3, SZ + 7.6, 0, 2.6, -1.0, 46], [0.7, 3.4, SZ + 7.6, 0.05
 // Draußen: Ben stapft durch den Schnee zur Haustür
 function outWalk(t){ setSet(PARK); snowUpd(t); show(ben); bRest(ben, t, 0); eyeS = 1; const u = seg(t, 3.4, 7.6), v = E.io(seg(t, 5.6, 7.6)); const x = lerp(6.2, 3.0, u), z = lerp(0.9, -1.9, v);
   place(ben, x, 0, z, -PI / 2 - 1.25 * E.io(seg(t, 5.4, 6.6))); wlk(ben, t * 7, 1); ben.sh[0].rotation.z = -0.25; ben.sh[1].rotation.z = 0.25; bFace(ben, 0.2, 0.04); setFog(0); }
-const OUTC = [[7.4, 3.6, 8.4, 5.4, 3.2, -0.2, 46], [4.6, 3.5, 7.4, 3.2, 3.2, -1.2, 46]];
+const OUTC = [[8.6, 3.9, 10.6, 5.2, 2.9, -0.4, 46], [5.2, 3.8, 9.6, 3.2, 2.9, -1.2, 46]];
 // Drinnen: Ben kommt durch die Tür nach vorn
 function inWalk(t){ setSet(ROOM); show(ben); bRest(ben, t, 0); eyeS = 1; const u = E.io(seg(t, 7.7, 9.7)); place(ben, 0, 0, lerp(-3.0, SZ, u), 0); if (u < 1) wlk(ben, t * 7, 1 - seg(t, 9.4, 9.7)); bFace(ben, 0.3, 0.05); }
 function fogAt(t){ return t < 10.9 ? 0 : E.io(seg(t, 11.9, 14.0)); }

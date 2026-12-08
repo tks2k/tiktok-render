@@ -325,7 +325,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[1.2, 2.7, 8.2, 1.0, 2.3, 0.3, 46], [1.15, 2.65, 7.8, 1.0, 2.3, 0.3, 46]];
+const HOOK = [[0.95, 2.7, 8.4, 0.75, 2.3, 0.3, 46], [0.9, 2.65, 8.0, 0.75, 2.3, 0.3, 46]];
 const SLOW = [[2.4, 1.6, 3.2, 2.0, 0.9, 0.4, 44], [2.3, 1.5, 2.9, 2.1, 0.8, 0.4, 44]];
 const PAN = [[1.0, 3.9, 8.0, 0.7, 3.45, 0.3, 46], [0.8, 3.85, 7.5, 0.7, 3.45, 0.3, 46]], PAN2 = [[0.3, 3.9, 8.0, 0.8, 3.45, 0.3, 46], [0.6, 3.85, 7.5, 0.8, 3.45, 0.3, 46]];
 const FACE = [[-0.1, 3.0, 4.8, -0.3, 2.65, 0.45, 44], [-0.2, 2.95, 4.3, -0.3, 2.65, 0.45, 44]];
@@ -445,7 +445,7 @@ function drawTall(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const c
   g2.globalAlpha = a * seg(T, 26.7, 27.0); txt('BUTTER OBEN!', cx + 200, cy - 140, 40, '#9be37a'); g2.restore(); }
 // Platsch beim Aufprall
 function drawSplat(a){ if (a <= 0.01) return; const q = wp(EX + 0.57, 0.05, TZ + 0.15); if (!q) return; g2.save(); g2.globalAlpha = a; for (let k = 0; k < 7; k++){ const an = -PI + k * PI / 6, d = 40 + 50 * (1 - a); g2.fillStyle = '#ffd84a'; g2.beginPath(); g2.arc(q[0] + d * Math.cos(an), q[1] + 0.4 * d * Math.sin(an) - 6, 9, 0, PI * 2); g2.fill(); }
-  txt('PLATSCH!', q[0], q[1] - 120, 64, '#ffd23c'); g2.restore(); }
+  txt('PLATSCH!', q[0] - 90, q[1] - 110, 54, '#ffd23c'); g2.restore(); }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();

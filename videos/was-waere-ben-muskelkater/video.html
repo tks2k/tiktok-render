@@ -257,9 +257,9 @@ const PAL = boxer({ top: 0x3cae6a, pants: 0x1f2a44, shoe: 0x1c1c22, hair: 0x8a5a
 function seatPose(r, x, t, k){ bRest(r, t, k); place(r, x, 0, 0.05, 0); sit(r, BY); r.legs[0].rotation.x = -1.5; r.legs[1].rotation.x = -1.5; }
 function relax(r){ r.sh[0].rotation.set(-0.5, 0, 0.25); r.sh[1].rotation.set(-0.5, 0, -0.25); r.el[0].rotation.x = -0.9; r.el[1].rotation.x = -0.9; }
 // Aufstehen versuchen: Oberkörper nach vorn, Hände auf die Knie, Hintern hebt kurz ab
-function tryStand(u){ if (u <= 0) return; ben.body.position.y += 0.3 * u; ben.torso.rotation.x += 0.55 * u; ben.legs[0].rotation.x = lerp(-1.5, -0.9, u); ben.legs[1].rotation.x = lerp(-1.5, -0.9, u);
+function tryStand(u){ if (u <= 0) return; ben.body.position.y += 0.42 * u; ben.torso.rotation.x += 0.55 * u; ben.legs[0].rotation.x = lerp(-1.5, -0.9, u); ben.legs[1].rotation.x = lerp(-1.5, -0.9, u);
   ben.sh[0].rotation.set(lerp(-0.5, -1.0, u), 0, 0.15); ben.sh[1].rotation.set(lerp(-0.5, -1.0, u), 0, -0.15); ben.el[0].rotation.x = lerp(-0.9, -0.3, u); ben.el[1].rotation.x = lerp(-0.9, -0.3, u); }
-function standCycle(t, t0){ return E.io(seg(t, t0, t0 + 0.7)) * (1 - E.io(seg(t, t0 + 0.9, t0 + 1.4))) * 0.75; }
+function standCycle(t, t0){ return E.io(seg(t, t0, t0 + 0.7)) * (1 - E.io(seg(t, t0 + 0.9, t0 + 1.4))); }
 function pain(k){ eyeS = 1 - 0.75 * k; bFace(ben, -1.0 * k + 0.3 * (1 - k), 0.35 * k); }
 function laugh(t, k){ if (k <= 0) return; bFace(PAL, 0.9, 0.45 * k); PAL.body.position.y += 0.03 * k * Math.abs(Math.sin(t * 9)); PAL.head.rotation.x = -0.15 * k; PAL.head.rotation.y = 0.45; }
 
@@ -291,7 +291,7 @@ const SCN = [
       PAL.head.rotation.y = 0.45; camW(E.io(seg(lt, 0, 3.25)), [2.2, 3.0, 6.8, 0.75, 2.5, 0, 46], [1.9, 2.95, 6.3, 0.75, 2.5, 0, 46]); camFin(); } },
   { t: 28.35, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'KOMMT NICHT HOCH'],
     upd(lt){ dT = T; base(T); const u = standCycle(T, 30.3); tryStand(u); pain(Math.min(1, u * 1.6 + bump(T, 31.3, 31.9))); laugh(T, seg(T, 31.0, 31.3) * (1 - seg(T, 31.5, 31.8)));
-      camW(E.io(seg(lt, 0, END - 0.3 - 28.35)), [1.6, 2.95, 6.2, 0.7, 2.4, 0, 46], HOOK[0]); camFin(); } },
+      camW(E.io(seg(lt, 0, END - 0.3 - 28.35)), [1.8, 3.1, 7.4, 0.7, 2.55, 0, 46], HOOK[0]); camFin(); } },
   { t: END - 0.3, set: PARK, mood: MOOD.park, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];

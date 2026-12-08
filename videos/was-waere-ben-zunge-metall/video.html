@@ -282,8 +282,8 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[PX + 2.3, 2.35, PZ + 3.6, PX + 0.35, 1.95, PZ + 0.4, 46], [PX + 2.15, 2.3, PZ + 3.3, PX + 0.35, 1.95, PZ + 0.4, 46]];
-const CAMP = [[PX + 3.8, 2.8, PZ + 4.8, PX, 2.75, PZ + 0.3, 46], [PX + 3.5, 2.78, PZ + 4.4, PX, 2.75, PZ + 0.3, 46]], CAMQ = [[PX + 5.0, 2.9, PZ + 2.4, PX, 2.75, PZ + 0.3, 46], [PX + 4.6, 2.88, PZ + 2.2, PX, 2.75, PZ + 0.3, 46]];
+const HOOK = [[PX + 1.9, 2.55, PZ + 5.8, PX - 0.45, 1.85, PZ + 0.4, 46], [PX + 1.8, 2.5, PZ + 5.4, PX - 0.45, 1.85, PZ + 0.4, 46]];
+const CAMP = [[PX + 3.6, 3.0, PZ + 4.6, PX, 2.98, PZ + 0.3, 46], [PX + 3.3, 2.98, PZ + 4.2, PX, 2.98, PZ + 0.3, 46]], CAMQ = [[PX + 4.8, 3.05, PZ + 2.3, PX, 2.98, PZ + 0.3, 46], [PX + 4.4, 3.03, PZ + 2.1, PX, 2.98, PZ + 0.3, 46]];
 function hookScene(t){ stuck(t, 0.4); palIdle(t); snowUpd(t); }
 
 /* SZENEN (Tempo 1,10; "BEN!"-Sound bei 3.20 / 17.79 / 28.81, Ben öffnet dabei den Mund) */
@@ -299,7 +299,7 @@ const SCN = [
   { t: 22.35, set: PARK, mood: MOOD.winter, hud: () => T < 24.9 ? ['DER TRICK:', 'BLOSS NICHT ZIEHEN!'] : ['LAUWARMES WASSER', 'TAUT DAS EIS'],
     upd(lt){ dT = T; stuck(T, 0.15); PAL.root.visible = false; snowUpd(T); camW(E.io(seg(lt, 0, 5.45)), CAMQ[0], CAMQ[1]); camFin(); } },
   { t: 27.8, set: PARK, mood: MOOD.winter, hud: () => T < 29.7 ? ['UND BEN?', ''] : ['UND BEN?', 'WARTET AUFS WASSER'],
-    upd(lt){ dT = T; stuck(T, lerp(0.15, 0.4, seg(T, 28.0, 28.6))); palWalk(T, 29.0, 31.4); snowUpd(T); camW(E.io(seg(lt, 0, END - 0.3 - 27.8)), [PX + 3.4, 2.8, PZ + 5.6, PX + 0.6, 1.9, PZ + 0.4, 46], HOOK[0]); camFin(); } },
+    upd(lt){ dT = T; stuck(T, lerp(0.15, 0.4, seg(T, 28.0, 28.6))); palWalk(T, 29.0, 31.4); snowUpd(T); camW(E.io(seg(lt, 0, END - 0.3 - 27.8)), [PX + 2.6, 2.8, PZ + 6.6, PX - 0.6, 1.9, PZ + 0.4, 46], HOOK[0]); camFin(); } },
   { t: END - 0.3, set: PARK, mood: MOOD.winter, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];

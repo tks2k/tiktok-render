@@ -268,6 +268,7 @@ let SPIN = 0, SW = 0;
 const W1 = 1.1, TAU = 1.3, TS0 = 8.8, TS1 = 12.0;
 function wR(t){ return (t > TS0 && t < TS1) ? W1 * Math.min(1, (t - TS0) / 0.5) : 0; }
 function angles(t){ let a = 0, f = 0, wf = 0; const dt = 1 / 60; for (let x = TS0 - 0.1; x < Math.min(t, 17.5); x += dt){ const w = wR(x); a += w * dt; wf += (w - wf) * dt / TAU; f += wf * dt; } return [a, f, wf]; }
+const AE = angles(TS1 + 0.1)[0], NR = Math.max(1, Math.round(AE)); function spinY(t){ return angles(t)[0] / AE * NR * PI * 2; }
 function hookScene(t){ standD(t); hold(1); wob(t, 1); SW = 1; }
 
 /* KAMERA + Zustand */
@@ -287,9 +288,9 @@ const SCN = [
   { t: 4.4, set: PARK, mood: MOOD.park, hud: () => ['IM OHR', 'GLEICHGEWICHTSORGAN'],
     upd(lt){ dT = T; standD(T); const r = 1 - E.io(seg(T, 4.4, 5.2)); hold(r); wob(T, r); SW = 0; camW(E.io(seg(lt, 0, 4.1)), CAMP[0], CAMP[1]); camFin(); } },
   { t: 8.5, set: PARK, mood: MOOD.park, hud: () => ['BEN DREHT SICH', 'FLÜSSIGKEIT SCHWAPPT MIT'],
-    upd(lt){ dT = T; standD(T); const [ag] = angles(T); ben.root.rotation.y = ag * PI * 2; ben.sh[0].rotation.z = -0.8 * seg(T, 8.8, 9.3); ben.sh[1].rotation.z = 0.8 * seg(T, 8.8, 9.3); bFace(ben, 0.4, 0.15); SW = 0; camW(E.io(seg(lt, 0, 3.3)), CAMQ[0], CAMQ[1]); camFin(); } },
+    upd(lt){ dT = T; standD(T); ben.root.rotation.y = spinY(T); ben.sh[0].rotation.z = -0.8 * seg(T, 8.8, 9.3); ben.sh[1].rotation.z = 0.8 * seg(T, 8.8, 9.3); bFace(ben, 0.4, 0.15); SW = 0; camW(E.io(seg(lt, 0, 3.3)), CAMQ[0], CAMQ[1]); camFin(); } },
   { t: 11.8, set: PARK, mood: MOOD.park, hud: () => T < 12.6 ? ['STOPP!', ''] : ['STOPP!', 'FLÜSSIGKEIT DREHT WEITER'],
-    upd(lt){ dT = T; standD(T); const [ag] = angles(T); ben.root.rotation.y = ag * PI * 2; const d = seg(T, 12.0, 12.6); if (T < 12.0){ ben.sh[0].rotation.z = -0.8; ben.sh[1].rotation.z = 0.8; bFace(ben, 0.4, 0.15); } else wob(T, d); SW = seg(T, 13.5, 14.5); if (T < 14.5) camW(E.io(seg(lt, 0, 2.7)), CAMP[0], CAMP[1]); else camW(E.io(seg(T, 14.5, 16.6)), CLOSE[0], CLOSE[1]); camFin(); } },
+    upd(lt){ dT = T; standD(T); ben.root.rotation.y = spinY(T); const d = seg(T, 12.0, 12.6); if (T < 12.0){ ben.sh[0].rotation.z = -0.8; ben.sh[1].rotation.z = 0.8; bFace(ben, 0.4, 0.15); } else wob(T, d); SW = seg(T, 13.5, 14.5); if (T < 14.5) camW(E.io(seg(lt, 0, 2.7)), CAMP[0], CAMP[1]); else camW(E.io(seg(T, 14.5, 16.6)), CLOSE[0], CLOSE[1]); camFin(); } },
   { t: 16.6, set: PARK, mood: MOOD.park, hud: () => ['GEHIRN:', 'WIR DREHEN UNS NOCH!'],
     upd(lt){ dT = T; standD(T); wob(T, 1); SW = 1; camW(E.io(seg(lt, 0, 2.6)), CAMQ[0], CAMQ[1]); camFin(); } },
   { t: 19.2, set: PARK, mood: MOOD.park, hud: () => ['AUGEN:', 'STILLSTAND!'],

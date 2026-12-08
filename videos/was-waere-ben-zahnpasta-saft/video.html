@@ -307,9 +307,9 @@ const GLASS = new THREE.Group(); ben.el[1].add(GLASS); GLASS.position.set(0, -0.
 const BX = 0.3, BZ2 = 0.5;
 function standZ(t){ setSet(ROOM); show(ben); bRest(ben, t, 0); place(ben, BX, 0, BZ2, 0); eyeS = 1; bFace(ben, 0.25, 0.05); }
 // Glas zum Mund (linke Hand)
-function drink(a){ if (a <= 0) return; ben.sh[1].rotation.set(lerp(0, -0.35, a), 0, lerp(0.07, -0.25, a)); ben.el[1].rotation.set(lerp(-0.1, -2.35, a), 0, 0); ben.head.rotation.x = -0.15 * a; }
+function drink(a){ if (a <= 0) return; ben.sh[1].rotation.set(lerp(0, -0.85, a), 0, lerp(0.07, -0.5, a)); ben.el[1].rotation.set(lerp(-0.1, -1.95, a), 0, 0); ben.head.rotation.x = -0.15 * a; }
 // Zähneputzen (rechte Hand)
-function brush(a, t){ if (a <= 0) return; const s = Math.sin(t * 16); ben.sh[0].rotation.set(lerp(0, -0.35, a), 0, lerp(-0.07, 0.25 + 0.06 * s, a)); ben.el[0].rotation.set(lerp(-0.1, -2.35, a), 0, 0); bFace(ben, 0.2, 0.1 * a); }
+function brush(a, t){ if (a <= 0) return; const s = Math.sin(t * 16); ben.sh[0].rotation.set(lerp(0, -0.85, a), 0, lerp(-0.07, 0.5 + 0.06 * s, a)); ben.el[0].rotation.set(lerp(-0.1, -1.95, a), 0, 0); bFace(ben, 0.2, 0.1 * a); }
 // Bäh-Gesicht
 function yuck(a, t){ if (a <= 0) return; bFace(ben, -0.7 * a, 0.22 * a); eyeS = 1 - 0.75 * a; ben.head.rotation.y = 0.18 * Math.sin(t * 14) * a * (1 - seg(a, 0.8, 1) * 0.5); ben.torso.rotation.x = -0.08 * a; }
 function hookScene(t){ standZ(t); const d = 1 - E.io(seg(t, 0.4, 0.9)); drink(d); yuck(E.out(seg(t, 0.85, 1.2)), t); }

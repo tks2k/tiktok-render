@@ -275,7 +275,7 @@ function waveUpd(t){ WAVES.forEach((w, k) => { const u = (((t * 6 / END + k / 3)
 function setSet(s){ PARK.visible = s === PARK; BEACH.visible = s === BEACH; }
 
 /* MUSCHEL (rechte Hand) + KAFFEEBECHER (linke Hand) */
-const SHELL = new THREE.Group(); ben.el[0].add(SHELL); SHELL.position.set(0, -0.7, 0.08);
+const SHELL = new THREE.Group(); ben.el[0].add(SHELL); SHELL.position.set(-0.1, -0.74, 0.12); SHELL.scale.setScalar(1.6);
 (function(){ const m = mat(0xf2c2b0, { roughness: 0.6 }); const c = P(SHELL, new THREE.ConeGeometry(0.17, 0.42, 9), m, 0, 0, 0); c.rotation.z = PI / 2;
   for (let k = 0; k < 3; k++){ const r = P(SHELL, new THREE.TorusGeometry(0.15 - k * 0.04, 0.03, 6, 12), mat(0xe8a890), 0.12 - k * 0.1, 0, 0); r.rotation.y = PI / 2; } })();
 const CUP = new THREE.Group(); ben.el[1].add(CUP); CUP.position.set(0, -0.72, 0.06);

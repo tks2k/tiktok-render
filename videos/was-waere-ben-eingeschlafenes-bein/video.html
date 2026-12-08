@@ -298,7 +298,7 @@ const SCN = [
   { t: 21.35, set: PARK, mood: MOOD.park, hud: () => T < 24.4 ? ['NERVEN FEUERN', 'WILD DURCHEINANDER'] : ['KRIBBELN', 'WIE AMEISEN IM BEIN'],
     upd(lt){ dT = T; crossSit(T); camW(E.io(seg(lt, 0, 5.35)), CAMP[0], CAMP[1]); camFin(); } },
   { t: 26.7, set: PARK, mood: MOOD.park, hud: () => T < 28.7 ? ['UND BEN?', ''] : ['UND BEN?', 'KIPPT ERST MAL UM'],
-    upd(lt){ dT = T; endSeq(T); camW(E.io(seg(lt, 0, END - 0.3 - 26.7)), [1.2, 2.6, BZ + 7.0, 0.05, 1.7, BZ, 46], HOOK[0]); camFin(); } },
+    upd(lt){ dT = T; endSeq(T); camW(E.io(seg(T, 30.2, END - 0.3)), [1.1, 2.9, BZ + 8.2, 0.05, 2.05, BZ, 46], HOOK[0]); camFin(); } },
   { t: END - 0.3, set: PARK, mood: MOOD.park, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];

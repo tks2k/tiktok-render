@@ -268,7 +268,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[1.05, 2.95, 3.3, 0.78, 2.7, 0, 40], [1.0, 2.93, 3.0, 0.78, 2.7, 0, 40]];
+const HOOK = [[1.1, 2.95, 4.0, 0.78, 2.6, 0, 40], [1.05, 2.93, 3.7, 0.78, 2.6, 0, 40]];
 const CAMP = [[2.4, 4.0, 8.4, 0.5, 3.35, 0, 46], [2.1, 3.95, 7.9, 0.5, 3.35, 0, 46]], CAMQ = [[-1.6, 4.1, 8.8, 0.2, 3.35, 0, 46], [-1.3, 4.05, 8.3, 0.2, 3.35, 0, 46]];
 function base(t){ show(ben, PAL); seatPose(ben, 0.75, t, 0); seatPose(PAL, -0.75, t, 2); relax(ben); relax(PAL); ben.head.rotation.y = -0.1; PAL.head.rotation.y = 0.15; bFace(PAL, 0.2, 0.05); eyeS = 1; bFace(ben, 0.3, 0.05); }
 function hookScene(t){ base(t); ben.head.rotation.y = 0; bFace(ben, 0.15, 0.04); eyeB(t); }
@@ -285,7 +285,7 @@ const SCN = [
     upd(lt){ dT = T; base(T); eyeB(T); camW(E.io(seg(lt, 0, 4.8)), CAMP[0], CAMP[1]); camFin(); } },
   { t: 17.7, set: PARK, mood: MOOD.park, hud: () => ['OHNE BLINZELN', 'TROCKEN + BRENNT'],
     upd(lt){ dT = T; base(T); const st = E.io(seg(T, 17.8, 18.3)); eyeS = 1 + 0.3 * st; ben.head.rotation.y = -0.1 + 0.1 * st; bFace(ben, lerp(0.3, -0.5, E.io(seg(T, 19.3, 20.0))), 0.05 + 0.1 * seg(T, 19.3, 20.0)); ben.body.position.x += 0.006 * seg(T, 19.5, 20.0) * Math.sin(T * 40);
-      camW(E.io(seg(lt, 0, 3.4)), [1.4, 3.1, 5.6, 0.75, 2.75, 0, 44], [1.25, 3.05, 5.0, 0.75, 2.75, 0, 44]); camFin(); } },
+      camW(E.io(seg(lt, 0, 3.4)), [1.5, 3.7, 6.4, 0.7, 3.25, 0, 44], [1.35, 3.65, 5.9, 0.7, 3.25, 0, 44]); camFin(); } },
   { t: 21.1, set: PARK, mood: MOOD.park, hud: () => ['KURZ DUNKEL?', 'GEHIRN BLENDET AUS'],
     upd(lt){ dT = T; base(T); eyeB(T); camW(E.io(seg(lt, 0, 4.4)), CAMQ[0], CAMQ[1]); camFin(); } },
   { t: 25.5, set: PARK, mood: MOOD.park, hud: () => T < 26.6 ? ['UND BEN?', ''] : ['UND BEN?', 'BLINZELT FLEISSIG'],
@@ -398,7 +398,7 @@ function drawBrainCut(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; con
   const s2 = seg(T, 23.6, 23.9); g2.globalAlpha = a * s2; txt('BEN', cx - 330, cy + 60, 30, '#ffd23c'); for (let k = 0; k < 5; k++){ g2.fillStyle = '#9fd4f0'; g2.strokeStyle = '#ffd23c'; g2.lineWidth = 4; g2.fillRect(cx - 250 + k * 110, cy + 12, 96, 96); g2.strokeRect(cx - 250 + k * 110, cy + 12, 96, 96); }
   g2.globalAlpha = a * seg(T, 24.2, 24.5); brainIcon(cx + 30, cy + 175, 0.55, '#ffb0c0'); txt('AUSGEBLENDET', cx + 230, cy + 180, 30, '#ffd23c'); g2.restore(); }
 // Blinzel-Zähler am Ende
-function drawCounter(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; chip(W / 2, 520, 560, 150); const n = blinks(T); txt('BENS BLINZLER:', W / 2 - 60, 520, 46, '#ffffff'); txt(String(n), W / 2 + 210, 518, 80, '#ffd23c'); g2.restore(); }
+function drawCounter(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; chip(W / 2, 1520, 560, 150); const n = blinks(T); txt('BENS BLINZLER:', W / 2 - 60, 1520, 46, '#ffffff'); txt(String(n), W / 2 + 210, 1518, 80, '#ffd23c'); g2.restore(); }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();

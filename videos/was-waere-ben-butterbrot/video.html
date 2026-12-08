@@ -313,7 +313,7 @@ function toastFall(u, top){ const y0 = TY + 0.035; if (u <= 0){ toastAt(EX - 0.3
 const BX = -0.35, BZ2 = 0.45;
 function standT(t){ setSet(ROOM); show(ben); bRest(ben, t, 0); place(ben, BX, 0, BZ2, 0.25); eyeS = 1; bFace(ben, 0.25, 0.05); KNIFE.visible = true; }
 // Buttern: linker Arm zum Tisch, Messer streicht
-function butter(a, t){ if (a <= 0) return; const s = Math.sin(t * 8); ben.sh[1].rotation.set(lerp(0, -0.9, a), 0, lerp(0.07, 0.75 + 0.08 * s, a)); ben.el[1].rotation.x = lerp(-0.1, -0.5, a); ben.head.rotation.y = 0.45 * a; ben.head.rotation.x = 0.25 * a; }
+function butter(a, t){ if (a <= 0) return; const s = Math.sin(t * 8); ben.sh[1].rotation.set(lerp(0, -0.3, a), 0, lerp(0.07, 0.78 + 0.06 * s, a)); ben.el[1].rotation.x = lerp(-0.1, -0.25, a); ben.head.rotation.y = 0.45 * a; ben.head.rotation.x = 0.25 * a; }
 // Schreck: Hände an den Kopf
 function shock(a){ if (a <= 0) return; ben.sh[0].rotation.set(-2.5 * a, 0, -0.25 * a); ben.sh[1].rotation.set(-2.5 * a, 0, 0.25 * a); ben.el[0].rotation.x = -1.2 * a; ben.el[1].rotation.x = -1.2 * a; ben.head.rotation.y = 0.25 * a; bFace(ben, -0.6 * a, 0.2 * a); eyeS = 1 + 0.2 * a; }
 let SPL = 0;
@@ -325,7 +325,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[0.9, 3.0, 6.6, 0.75, 2.5, 0.3, 46], [0.9, 2.95, 6.2, 0.8, 2.5, 0.3, 46]];
+const HOOK = [[1.2, 2.7, 8.2, 1.0, 2.3, 0.3, 46], [1.15, 2.65, 7.8, 1.0, 2.3, 0.3, 46]];
 const SLOW = [[2.4, 1.6, 3.2, 2.0, 0.9, 0.4, 44], [2.3, 1.5, 2.9, 2.1, 0.8, 0.4, 44]];
 const PAN = [[1.0, 3.9, 8.0, 0.7, 3.45, 0.3, 46], [0.8, 3.85, 7.5, 0.7, 3.45, 0.3, 46]], PAN2 = [[0.3, 3.9, 8.0, 0.8, 3.45, 0.3, 46], [0.6, 3.85, 7.5, 0.8, 3.45, 0.3, 46]];
 const FACE = [[-0.1, 3.0, 4.8, -0.3, 2.65, 0.45, 44], [-0.2, 2.95, 4.3, -0.3, 2.65, 0.45, 44]];
@@ -431,7 +431,7 @@ function tableIcon(x, y, w, h){ g2.fillStyle = '#9a6a3a'; g2.fillRect(x - w / 2,
 // 1: halbe Drehung bis zum Boden
 function drawArc(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430); const fy = cy + 170;
   g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(cx - 400, fy, 800, 6); tableIcon(cx - 200, cy - 60, 260, fy - cy + 60);
-  const p = seg(T, 8.8, 11.5), n = 5; for (let k = 0; k < n; k++){ const f = k / (n - 1); if (f > p + 0.001) break; const x = cx - 60 + 260 * f, y = lerp(cy - 75, fy - 12, f * f); g2.globalAlpha = a * (k === Math.floor(p * (n - 1)) ? 1 : 0.45); toastIcon(x, y, 1, -PI * f); }
+  const p = seg(T, 8.8, 11.5), n = 5; for (let k = 0; k < n; k++){ const f = k / (n - 1); if (f > p + 0.001) break; const x = cx - 60 + 260 * f, y = lerp(cy - 75, fy - 12, f * f); g2.globalAlpha = a * (k === Math.floor(p * (n - 1)) ? 1 : 0.45); toastIcon(x, y, 1.5, -PI * f); }
   g2.globalAlpha = a * seg(T, 11.3, 11.6); txt('HALBE DREHUNG', cx + 200, cy - 130, 40, '#ffd23c'); g2.restore(); }
 // 2: Fallzeit ~0,4 s, Tisch ~75 cm
 function drawTime(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430);
@@ -441,7 +441,7 @@ function drawTime(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const c
 // 4: 3-Meter-Tisch -> ganze Drehung
 function drawTall(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430); const fy = cy + 180, ty = cy - 170;
   g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(cx - 400, fy, 800, 6); tableIcon(cx - 230, ty, 180, fy - ty); txt('3 M', cx - 230, cy, 40, '#ffffff');
-  const p = seg(T, 24.0, 26.8), n = 9; for (let k = 0; k < n; k++){ const f = k / (n - 1); if (f > p + 0.001) break; const x = cx - 100 + 300 * f, y = lerp(ty - 15, fy - 12, f * f); g2.globalAlpha = a * (k === Math.floor(p * (n - 1)) ? 1 : 0.4); toastIcon(x, y, 0.9, -2 * PI * f); }
+  const p = seg(T, 24.0, 26.8), n = 9; for (let k = 0; k < n; k++){ const f = k / (n - 1); if (f > p + 0.001) break; const x = cx - 100 + 300 * f, y = lerp(ty - 15, fy - 12, f * f); g2.globalAlpha = a * (k === Math.floor(p * (n - 1)) ? 1 : 0.4); toastIcon(x, y, 1.3, -2 * PI * f); }
   g2.globalAlpha = a * seg(T, 26.7, 27.0); txt('BUTTER OBEN!', cx + 200, cy - 140, 40, '#9be37a'); g2.restore(); }
 // Platsch beim Aufprall
 function drawSplat(a){ if (a <= 0.01) return; const q = wp(EX + 0.57, 0.05, TZ + 0.15); if (!q) return; g2.save(); g2.globalAlpha = a; for (let k = 0; k < 7; k++){ const an = -PI + k * PI / 6, d = 40 + 50 * (1 - a); g2.fillStyle = '#ffd84a'; g2.beginPath(); g2.arc(q[0] + d * Math.cos(an), q[1] + 0.4 * d * Math.sin(an) - 6, 9, 0, PI * 2); g2.fill(); }

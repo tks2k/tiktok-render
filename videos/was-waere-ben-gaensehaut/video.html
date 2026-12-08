@@ -262,7 +262,7 @@ const HP = new THREE.Group(); ben.head.add(HP); HP.position.set(0, 0.55, 0);
 function seatPose(r, x, t, k){ bRest(r, t, k); place(r, x, 0, 0.05, 0); sit(r, BY); r.legs[0].rotation.x = -1.5; r.legs[1].rotation.x = -1.5; }
 function relax(){ ben.sh[0].rotation.set(-0.5, 0, 0.25); ben.sh[1].rotation.set(-0.5, 0, -0.25); ben.el[0].rotation.x = -0.9; ben.el[1].rotation.x = -0.9; }
 // Arme um den Körper geschlungen (frieren)
-function hug(u){ ben.sh[0].rotation.set(lerp(-0.5, -1.15, u), 0, lerp(0.25, 0.85, u)); ben.sh[1].rotation.set(lerp(-0.5, -1.05, u), 0, lerp(-0.25, -0.9, u)); ben.el[0].rotation.x = lerp(-0.9, -1.55, u); ben.el[1].rotation.x = lerp(-0.9, -1.6, u); }
+function hug(u){ ben.sh[0].rotation.set(lerp(-0.5, -0.6, u), 0, lerp(0.25, 0.7, u)); ben.sh[1].rotation.set(lerp(-0.5, -0.55, u), 0, lerp(-0.25, -0.75, u)); ben.el[0].rotation.x = lerp(-0.9, -1.75, u); ben.el[1].rotation.x = lerp(-0.9, -1.8, u); }
 // Zittern: langsam genug, dass nichts flimmert
 function shiver(t, k){ ben.body.rotation.z = 0.018 * k * Math.sin(t * 22); ben.head.rotation.z = 0.025 * k * Math.sin(t * 22 + 1); }
 
@@ -272,7 +272,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let sK = 0, fK = 0, cK = 0, mK = 0, gK = 0, nK = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-const HOOK = [[0.95, 2.85, 5.6, 0.85, 2.3, 0, 46], [0.95, 2.8, 5.3, 0.85, 2.3, 0, 46]];
+const HOOK = [[0.95, 3.0, 7.0, 0.8, 2.55, 0, 46], [0.95, 2.95, 6.6, 0.8, 2.55, 0, 46]];
 function base(t){ show(ben); seatPose(ben, 0.75, t, 0); relax(); ben.head.rotation.y = -0.1; eyeS = 1; bFace(ben, 0.3, 0.05); }
 function cold(t){ base(t); hug(1); shiver(t, 1); eyeS = 1.15; bFace(ben, -0.5, 0.12); ben.head.rotation.x = 0.12; }
 function hookScene(t){ cold(t); }
@@ -287,18 +287,18 @@ const SCN = [
     upd(lt){ dT = T; cold(T); camW(E.io(seg(lt, 0, 3.75)), [-1.2, 3.3, 6.6, 0.6, 2.6, 0, 46], [-0.9, 3.2, 6.1, 0.6, 2.6, 0, 46]); camFin(); } },
   { t: 11.55, set: PARK, mood: MOOD.park, hud: () => T < 15.9 ? ['VORFAHREN MIT FELL', 'HAARE AUFSTELLEN'] : ['WARME LUFTSCHICHT', 'WIE EINE DAUNENJACKE'],
     upd(lt){ dT = T; cold(T); const pf = E.io(seg(T, 15.9, 16.5)); ben.torso.scale.set(1 + 0.1 * pf, 1, 1 + 0.12 * pf); shiver(T, 1 - pf); eyeS = 1.15 - 0.1 * pf; bFace(ben, -0.5 + 0.9 * pf, 0.12 + 0.2 * bump(T, 16.85, 17.8));
-      camW(E.io(seg(lt, 0, 6.3)), [1.6, 3.2, 6.8, 0.75, 2.55, 0, 46], [1.3, 3.0, 5.5, 0.75, 2.5, 0, 46]); camFin(); } },
+      camW(E.io(seg(lt, 0, 6.3)), [1.7, 3.2, 7.4, 0.75, 2.6, 0, 46], [1.4, 3.05, 6.4, 0.75, 2.55, 0, 46]); camFin(); } },
   { t: 17.85, set: PARK, mood: MOOD.park, hud: () => ['KATZEN', 'PLUSTERN SICH AUF'],
     upd(lt){ dT = T; cold(T); ben.torso.scale.set(1.1 * (1 - seg(T, 17.85, 18.3)) + 1 * seg(T, 17.85, 18.3), 1, 1.12 - 0.12 * seg(T, 17.85, 18.3)); camW(E.io(seg(lt, 0, 2.75)), [0.0, 3.6, 8.4, 0.3, 2.4, 0, 46], [0.0, 3.5, 7.9, 0.3, 2.4, 0, 46]); camFin(); } },
   { t: 20.6, set: PARK, mood: MOOD.park, hud: () => ['UND WIR?', 'FAST KEIN FELL MEHR'],
-    upd(lt){ dT = T; cold(T); bFace(ben, -0.9, 0.3); camW(E.io(seg(lt, 0, 2.6)), [-1.8, 3.0, 6.2, 0.7, 2.4, 0, 46], [-1.5, 2.95, 5.7, 0.7, 2.4, 0, 46]); camFin(); } },
+    upd(lt){ dT = T; cold(T); bFace(ben, -0.9, 0.3); camW(E.io(seg(lt, 0, 2.6)), [-2.1, 3.1, 7.6, 0.7, 2.5, 0, 46], [-1.8, 3.05, 7.1, 0.7, 2.5, 0, 46]); camFin(); } },
   { t: 23.2, set: PARK, mood: MOOD.park, hud: () => ['NICHT NUR KÄLTE', 'AUCH ANGST & MUSIK'],
-    upd(lt){ dT = T; cold(T); const sc = bump(T, 24.6, 25.9); eyeS = 1.15 + 0.4 * sc; bFace(ben, -0.5 - 0.5 * sc, 0.12 + 0.4 * sc); camW(E.io(seg(lt, 0, 3.8)), [2.0, 2.9, 5.4, 0.75, 2.3, 0, 44], [1.8, 2.85, 5.0, 0.75, 2.3, 0, 44]); camFin(); } },
+    upd(lt){ dT = T; cold(T); const sc = bump(T, 24.6, 25.9); eyeS = 1.15 + 0.4 * sc; bFace(ben, -0.5 - 0.5 * sc, 0.12 + 0.4 * sc); camW(E.io(seg(lt, 0, 3.8)), [2.3, 3.05, 7.2, 0.75, 2.5, 0, 46], [2.0, 3.0, 6.7, 0.75, 2.5, 0, 46]); camFin(); } },
   { t: 27.0, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'LIEBLINGSSONG'],
     upd(lt){ dT = T; base(T); const m = E.io(seg(T, 28.3, 28.9)) * (1 - E.io(seg(T, END - 1.1, END - 0.4))), back = E.io(seg(T, END - 1.1, END - 0.4));
       hug(Math.max(1 - m, back)); shiver(T, back); ben.head.rotation.x = 0.12 * (1 - m) + 0.1 * Math.sin(T * 7.5) * m; ben.head.rotation.y = -0.1; eyeS = lerp(1.15, 0.1, m); bFace(ben, lerp(-0.5, 0.8, m), lerp(0.12, 0.05, m));
       ben.torso.rotation.y = 0.06 * Math.sin(T * 3.75) * m; nK = m;
-      camW(E.io(seg(lt, 0, END - 0.3 - 27.0)), [1.5, 2.9, 5.2, 0.8, 2.4, 0, 44], HOOK[0]); camFin(); } },
+      camW(E.io(seg(lt, 0, END - 0.3 - 27.0)), [1.6, 3.0, 6.6, 0.8, 2.55, 0, 46], HOOK[0]); camFin(); } },
   { t: END - 0.3, set: PARK, mood: MOOD.park, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];
@@ -391,14 +391,14 @@ function drawFur(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx
   g2.restore(); }
 // Katze plustert sich auf
 function drawCat(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = W / 2, cy = 790; chip(cx, cy - 20, 840, 450); const p = E.io(seg(T, 18.5, 19.4)), sp = lerp(4, 34, p);
-  g2.fillStyle = '#2b2b33'; g2.strokeStyle = '#2b2b33'; g2.lineWidth = 6;
+  g2.fillStyle = '#e8913a'; g2.strokeStyle = '#e8913a'; g2.lineWidth = 6;
   const body = (rx, ry, x, y) => { g2.beginPath(); g2.ellipse(x, y, rx, ry, 0, 0, PI * 2); g2.fill(); for (let i = 0; i < 40; i++){ const an = i / 40 * PI * 2, px = x + Math.cos(an) * rx, py = y + Math.sin(an) * ry; g2.beginPath(); g2.moveTo(px, py); g2.lineTo(px + Math.cos(an) * sp, py + Math.sin(an) * sp); g2.stroke(); } };
   body(170, lerp(80, 100, p), cx, cy + 20 - 20 * p); body(70, 64, cx + 190, cy - 70 - 20 * p);
   g2.beginPath(); g2.moveTo(cx + 140, cy - 110 - 20 * p); g2.lineTo(cx + 150, cy - 175 - 20 * p); g2.lineTo(cx + 185, cy - 125 - 20 * p); g2.fill();
   g2.beginPath(); g2.moveTo(cx + 205, cy - 125 - 20 * p); g2.lineTo(cx + 240, cy - 175 - 20 * p); g2.lineTo(cx + 245, cy - 110 - 20 * p); g2.fill();
   g2.lineWidth = 24 + 20 * p; g2.lineCap = 'round'; g2.beginPath(); g2.moveTo(cx - 160, cy + 10 - 20 * p); g2.quadraticCurveTo(cx - 260, cy - 60, cx - 220, cy - 150 - 20 * p); g2.stroke();
   [[-110, 1], [-40, 1], [60, 1], [130, 1]].forEach(([dx]) => { g2.fillRect(cx + dx - 14, cy + 70 - 20 * p, 28, 70 + 20 * p); });
-  g2.fillStyle = '#ffd23c'; g2.beginPath(); g2.arc(cx + 175, cy - 78 - 20 * p, 9, 0, PI * 2); g2.arc(cx + 215, cy - 78 - 20 * p, 9, 0, PI * 2); g2.fill();
+  g2.fillStyle = '#0b1220'; g2.beginPath(); g2.arc(cx + 175, cy - 78 - 20 * p, 9, 0, PI * 2); g2.arc(cx + 215, cy - 78 - 20 * p, 9, 0, PI * 2); g2.fill(); txt('KATZE', cx - 250, cy + 170, 34, '#ffffff');
   g2.restore(); }
 function drawHum(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 880, 220); txt('FELL: ✓ HÄLT WARM', W / 2, cy - 45, 44, '#4fd18a'); g2.globalAlpha = a * seg(T, 21.6, 21.9); txt('MENSCH: ✗ BRINGT KAUM WAS', W / 2, cy + 40, 44, '#ff6a4a'); g2.restore(); }
 function drawTrg(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cy = 1690; chip(W / 2, cy, 900, 200); const X = [W / 2 - 290, W / 2, W / 2 + 290], L = [['KÄLTE', 23.3], ['ANGST', 24.55], ['MUSIK', 26.25]];

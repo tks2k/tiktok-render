@@ -272,9 +272,9 @@ function stuck(t, panic){ show(ben); bRest(ben, 0, 0); place(ben, PX, 0, PZ, 0);
   const w = panic * Math.sin(t * 9); ben.sh[0].rotation.set(-0.9 + 0.5 * w, 0, -0.6 - 0.3 * panic); ben.sh[1].rotation.set(-0.9 - 0.5 * w, 0, 0.6 + 0.3 * panic); ben.el[0].rotation.x = -0.6; ben.el[1].rotation.x = -0.6;
   eyeS = 1.2; bFace(ben, -0.6, 0.35);
   ben.root.updateMatrixWorld(true); TONGUE.localToWorld(TIP.set(0, 0, 0.34)); POLE.position.set(TIP.x, 0, TIP.z + 0.06); }
-function palIdle(t){ PAL.root.visible = true; bRest(PAL, t, 2); place(PAL, PX + 1.35, 0, PZ + 0.5, -PI / 2 + 0.35); PAL.sh[1].rotation.set(-0.5, 0, -0.1); PAL.el[1].rotation.x = -1.07; bFace(PAL, 0.5, 0.12); BOT.visible = true; }
-function palWalk(t, t0, t1){ const u = clamp01((t - t0) / (t1 - t0)); if (t < t0){ PAL.root.visible = false; return; } PAL.root.visible = true; bRest(PAL, t, 2); const x = lerp(PX + 5.5, PX + 1.35, u), z = lerp(PZ + 1.2, PZ + 0.5, u);
-  place(PAL, x, 0, z, u < 1 ? -PI / 2 + 0.15 : -PI / 2 + 0.35); if (u < 1){ wlk(PAL, (t - t0) * 9, 1); } PAL.sh[1].rotation.set(-0.5, 0, -0.1); PAL.el[1].rotation.x = -1.07; bFace(PAL, 0.5, 0.12); BOT.visible = true; }
+function palIdle(t){ PAL.root.visible = true; bRest(PAL, t, 2); place(PAL, PX - 1.35, 0, PZ + 0.5, PI / 2 - 0.35); PAL.sh[1].rotation.set(-0.5, 0, -0.1); PAL.el[1].rotation.x = -1.07; bFace(PAL, 0.5, 0.12); BOT.visible = true; }
+function palWalk(t, t0, t1){ const u = clamp01((t - t0) / (t1 - t0)); if (t < t0){ PAL.root.visible = false; return; } PAL.root.visible = true; bRest(PAL, t, 2); const x = lerp(PX - 5.5, PX - 1.35, u), z = lerp(PZ + 1.2, PZ + 0.5, u);
+  place(PAL, x, 0, z, u < 1 ? PI / 2 - 0.15 : PI / 2 - 0.35); if (u < 1){ wlk(PAL, (t - t0) * 9, 1); } PAL.sh[1].rotation.set(-0.5, 0, -0.1); PAL.el[1].rotation.x = -1.07; bFace(PAL, 0.5, 0.12); BOT.visible = true; }
 
 /* KAMERA + Zustand */
 const cL = new THREE.Vector3();
@@ -283,7 +283,7 @@ let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; if (sh){ cam.position.x += Math.sin(T * 23) * sh; cam.position.y += Math.cos(T * 17) * sh; } cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 const HOOK = [[PX + 2.3, 2.35, PZ + 3.6, PX + 0.35, 1.95, PZ + 0.4, 46], [PX + 2.15, 2.3, PZ + 3.3, PX + 0.35, 1.95, PZ + 0.4, 46]];
-const CAMP = [[PX + 3.0, 3.6, PZ + 7.0, PX + 0.2, 3.05, PZ, 46], [PX + 2.7, 3.55, PZ + 6.5, PX + 0.2, 3.05, PZ, 46]], CAMQ = [[PX - 2.6, 3.6, PZ + 7.2, PX, 3.05, PZ, 46], [PX - 2.3, 3.55, PZ + 6.7, PX, 3.05, PZ, 46]];
+const CAMP = [[PX + 3.8, 2.8, PZ + 4.8, PX, 2.75, PZ + 0.3, 46], [PX + 3.5, 2.78, PZ + 4.4, PX, 2.75, PZ + 0.3, 46]], CAMQ = [[PX + 5.0, 2.9, PZ + 2.4, PX, 2.75, PZ + 0.3, 46], [PX + 4.6, 2.88, PZ + 2.2, PX, 2.75, PZ + 0.3, 46]];
 function hookScene(t){ stuck(t, 0.4); palIdle(t); snowUpd(t); }
 
 /* SZENEN (Tempo 1,10; "BEN!"-Sound bei 3.20 / 17.79 / 28.81, Ben öffnet dabei den Mund) */

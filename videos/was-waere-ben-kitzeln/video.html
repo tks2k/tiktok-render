@@ -277,15 +277,15 @@ const SCN = [
   { t: 0, set: PARK, mood: MOOD.park, hook: 1,
     upd(lt){ dT = T; hookScene(T); camW(E.io(seg(lt, 0, 4.1)), HOOK[0], HOOK[1]); camFin(); } },
   { t: 4.1, set: PARK, mood: MOOD.park, hud: () => ['SEIN GEHIRN', 'WEISS ES SCHON VORHER'],
-    upd(lt){ dT = T; base(T); selfTickle(1, T); bFace(ben, -0.3, 0.03); camW(E.io(seg(lt, 0, 5.1)), [2.4, 3.3, 8.0, 0.5, 2.6, 0, 46], [2.1, 3.25, 7.5, 0.5, 2.6, 0, 46]); camFin(); } },
+    upd(lt){ dT = T; base(T); selfTickle(1, T); bFace(ben, -0.3, 0.03); camW(E.io(seg(lt, 0, 5.1)), [2.4, 4.0, 8.4, 0.5, 3.35, 0, 46], [2.1, 3.95, 7.9, 0.5, 3.35, 0, 46]); camFin(); } },
   { t: 9.2, set: PARK, mood: MOOD.park, hud: () => ['DAS KLEINHIRN', 'DÄMPFT DAS GEFÜHL'],
-    upd(lt){ dT = T; base(T); selfTickle(1, T); bFace(ben, -0.5, 0.03); eyeS = 0.85; camW(E.io(seg(lt, 0, 4.2)), [-1.6, 3.4, 8.4, 0.2, 2.6, 0, 46], [-1.3, 3.35, 7.9, 0.2, 2.6, 0, 46]); camFin(); } },
+    upd(lt){ dT = T; base(T); selfTickle(1, T); bFace(ben, -0.5, 0.03); eyeS = 0.85; camW(E.io(seg(lt, 0, 4.2)), [-1.6, 4.1, 8.8, 0.2, 3.35, 0, 46], [-1.3, 4.05, 8.3, 0.2, 3.35, 0, 46]); camFin(); } },
   { t: 13.4, set: PARK, mood: MOOD.park, hud: () => T < 16.5 ? ['JEMAND ANDERES?', 'ÜBERRASCHUNG!'] : ['DANN MUSS', 'BEN LACHEN'],
     upd(lt){ dT = T; base(T); const p = E.io(seg(T, 14.0, 14.6)); palTickle(p, T); laughB(E.io(seg(T, 14.4, 14.9)), T);
       camW(E.io(seg(lt, 0, 5.6)), [1.4, 3.0, 6.6, 0.3, 2.45, 0, 46], [1.2, 2.95, 6.1, 0.3, 2.45, 0, 46]); camFin(); } },
   { t: 19.0, set: PARK, mood: MOOD.park, hud: () => T < 22.6 ? ['DER ROBOTER-TEST', 'FORSCHER PROBIEREN ES AUS'] : ['+ 0,2 SEKUNDEN', 'KITZELT WIEDER!'],
     upd(lt){ dT = T; base(T); selfTickle(1, T); const k = E.io(seg(T, 27.0, 27.4)); laughB(0.6 * k, T); if (k < 0.5) bFace(ben, -0.3, 0.03);
-      camW(E.io(seg(lt, 0, 9.15)), [0.0, 3.6, 9.4, 0, 2.6, 0, 46], [0.0, 3.5, 8.6, 0, 2.6, 0, 46]); camFin(); } },
+      camW(E.io(seg(lt, 0, 9.15)), [0.0, 4.3, 9.6, 0, 3.4, 0, 46], [0.0, 4.2, 8.9, 0, 3.4, 0, 46]); camFin(); } },
   { t: 28.15, set: PARK, mood: MOOD.park, hud: () => ['UND BEN?', 'KANN NICHT MEHR'],
     upd(lt){ dT = T; base(T); const p = E.io(seg(T, 28.3, 28.8)); palTickle(p, T); laughB(Math.max(0.6 * (1 - p), E.io(seg(T, 28.6, 29.0))), T);
       camW(E.io(seg(lt, 0, END - 0.3 - 28.15)), [1.4, 3.0, 6.4, 0.3, 2.45, 0, 46], HOOK[0]); camFin(); } },
@@ -377,11 +377,11 @@ function drawRobot(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const 
   handIcon(cx - 300, cy - 20, 1.0); g2.fillStyle = '#9aa3ad'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.roundRect(cx - 60, cy - 90, 120, 90, 16); g2.fill(); g2.stroke(); g2.fillStyle = '#0b1220'; g2.beginPath(); g2.arc(cx - 25, cy - 50, 10, 0, PI * 2); g2.arc(cx + 25, cy - 50, 10, 0, PI * 2); g2.fill();
   g2.strokeStyle = '#9aa3ad'; g2.lineWidth = 16; g2.beginPath(); g2.moveTo(cx + 60, cy - 40); g2.lineTo(cx + 200, cy - 40 + 14 * Math.sin(T * 10)); g2.stroke(); txt('ROBOTER', cx, cy + 40, 30, '#ffffff');
   arrow(cx - 240, cy - 40, cx - 75, cy - 40, '#ffd23c', E.io(seg(T, 20.6, 21.2)), false);
-  const dl = E.io(seg(T, 24.4, 25.9)), tk = E.io(seg(T, 26.6, 27.6)); g2.globalAlpha = a * seg(T, 22.7, 23.0); txt('VERZÖGERUNG: ' + (0.2 * dl).toFixed(1).replace('.', ',') + ' s', cx - 150, cy + 130, 38, '#7fd0ff');
+  const dl = E.io(seg(T, 24.4, 25.9)), tk = E.io(seg(T, 26.6, 27.6)); g2.globalAlpha = a * seg(T, 22.7, 23.0); txt('VERZÖGERUNG: ' + (0.2 * dl).toFixed(1).replace('.', ',') + ' s', cx - 150, cy + 105, 38, '#7fd0ff');
   g2.globalAlpha = a; txt('KITZEL', cx + 290, cy - 180, 30, '#ffffff'); g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(cx + 255, cy - 150, 70, 300); const v = 0.15 + 0.8 * tk; g2.fillStyle = tk > 0.5 ? '#ff6a4a' : '#7fd0ff'; g2.fillRect(cx + 255, cy + 150 - 300 * v, 70, 300 * v);
-  g2.globalAlpha = a * seg(T, 27.3, 27.6); txt('KITZELT WIEDER!', cx - 100, cy + 190, 40, '#ff6a4a'); g2.restore(); }
+  g2.globalAlpha = a * seg(T, 27.3, 27.6); txt('KITZELT WIEDER!', cx - 150, cy + 180, 40, '#ff6a4a'); g2.restore(); }
 // "HAHA" bei Ben
-function drawHa(a){ if (a <= 0) return; ben.head.updateWorldMatrix(true, false); const q = proj(ben.head.localToWorld(new THREE.Vector3(0.8, 1.0, 0))); if (!q) return; g2.save(); g2.globalAlpha = a; g2.translate(q[0] + 40, q[1] - 30); g2.rotate(0.12 * Math.sin(T * 6)); txt('HAHA!', 0, 0, 56, '#ffd23c'); g2.restore(); }
+function drawHa(a){ if (a <= 0) return; ben.head.updateWorldMatrix(true, false); const q = proj(ben.head.localToWorld(new THREE.Vector3(0, 1.0, 0))); if (!q) return; g2.save(); g2.globalAlpha = a; g2.translate(Math.min(W - 190, q[0]), q[1] - 70); g2.rotate(0.12 * Math.sin(T * 6)); txt('HAHA!', 0, 0, 56, '#ffd23c'); g2.restore(); }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();

@@ -284,7 +284,7 @@ function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 const HOOK = [[X0 + 0.7, 3.0, Z0 + 6.2, X0 + 0.5, 2.6, Z0, 46], [X0 + 0.75, 2.95, Z0 + 5.7, X0 + 0.5, 2.6, Z0, 46]];
 const CAMP = [[X0 - 1.2, 3.7, Z0 + 8.0, X0, 3.45, Z0, 46], [X0 - 0.95, 3.65, Z0 + 7.5, X0, 3.45, Z0, 46]], CAMQ = [[X0 + 1.4, 3.7, Z0 + 8.0, X0 + 0.2, 3.45, Z0, 46], [X0 + 1.1, 3.65, Z0 + 7.5, X0 + 0.2, 3.45, Z0, 46]];
-const CLOSE = [[X0 + 0.4, 2.85, Z0 + 3.8, X0, 2.45, Z0, 44], [X0 + 0.25, 2.8, Z0 + 3.3, X0, 2.45, Z0, 44]];
+const CLOSE = [[X0 + 0.4, 3.45, Z0 + 6.0, X0, 3.3, Z0, 44], [X0 + 0.3, 3.4, Z0 + 5.6, X0, 3.3, Z0, 44]];
 const ENDC = [[X0 + 1.6, 3.1, Z0 + 6.4, X0 + 0.9, 2.55, Z0, 46], HOOK[0]];
 
 /* SZENEN (Tempo 1,10; "BEN!"-Sound bei 2.40 / 16.54 / 26.50, Ben öffnet dabei den Mund) */
@@ -418,7 +418,7 @@ function drawTips(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const c
   const L = [['LANGSAMER WERDEN', 22.58], ['TIEF AUSATMEN', 23.92], ['LEICHT VORBEUGEN', 25.3]];
   L.forEach((l, i) => { const k = E.out(seg(T, l[1], l[1] + 0.25)); if (k <= 0) return; g2.globalAlpha = a * k; const y = cy - 120 + i * 120; check(cx - 330, y, 1, '#9be37a'); txt(l[0], cx - 270, y, 52, '#ffffff', 'left'); }); g2.restore(); }
 // Pommes-Hinweis am Ende
-function drawFries(a){ if (a <= 0) return; const q = wl(FRIES, 0, 0.75, 0); if (!q) return; g2.save(); g2.globalAlpha = a; txt('DANACH!', q[0], q[1] - 70, 52, '#ffd23c'); arrow(q[0], q[1] - 35, q[0], q[1] + 5, '#ffd23c', 1); g2.restore(); }
+function drawFries(a){ if (a <= 0) return; const q = wl(FRIES, 0, 0.75, 0); if (!q) return; g2.save(); g2.globalAlpha = a; txt('DANACH!', q[0], q[1] - 160, 52, '#ffd23c'); arrow(q[0], q[1] - 120, q[0], q[1] - 30, '#ffd23c', 1); g2.restore(); }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();

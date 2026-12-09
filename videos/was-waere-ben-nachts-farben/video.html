@@ -306,7 +306,7 @@ const SCN = [
     upd(lt){ dT = T; mixMood(1); SAT = 0.15; stand(T); peer(T, 1); camW(E.io(seg(lt, 0, 3.5)), CATC[0], CATC[1]); camFin(); } },
   { t: 25.5, set: PARK, mood: MOOD.night, hud: () => T < 27.8 ? ['UND BEN?', ''] : ['UND BEN?', 'IM DUNKELN ANGEZOGEN'],
     upd(lt){ dT = T - END; mixMood(1); SAT = 0.15; stand(T - END); peer(T - END, 1);
-      if (T < 30.0) camW(E.io(seg(T, 27.6, 29.4)), HOOK[1], FEET[1]); else camW(E.io(seg(T, 30.0, END - 0.3)), FEET[1], HOOK[0]); camFin(); } },
+      camW(E.io(seg(T, 25.5, 29.6)), HOOK[1], FEET[1]); camFin(); } },
   { t: END - 0.3, set: PARK, mood: MOOD.night, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, HOOK[0], HOOK[1]); camFin(); } },
 ];
@@ -426,7 +426,7 @@ const vig = document.createElement('canvas'); vig.width = 270; vig.height = 480;
 function draw2D(sc, lt, dur){
   g2.globalAlpha = 1; g2.globalCompositeOperation = 'source-over'; g2.filter = SAT < 0.999 ? `saturate(${SAT.toFixed(3)})` : 'none'; g2.drawImage(renderer.domElement, 0, 0, W, H); g2.filter = 'none';
   g2.globalAlpha = 1; g2.globalCompositeOperation = 'source-over'; g2.drawImage(vig, 0, 0, W, H);
-  drawCatTag(E.out(seg(T, 24.0, 24.3)) * (1 - seg(T, 25.2, 25.45))); drawSocks(E.out(seg(T, 29.5, 29.75)) * (1 - seg(T, 30.1, 30.35)));
+  drawCatTag(E.out(seg(T, 24.0, 24.3)) * (1 - seg(T, 25.2, 25.45))); drawSocks(E.out(seg(T, 29.6, 29.85)) * (1 - seg(T, 30.8, 30.95)));
   k1 = E.out(seg(T, 3.1, 3.4)) * (1 - seg(T, 7.25, 7.5)); k2 = E.out(seg(T, 7.65, 7.95)) * (1 - seg(T, 10.55, 10.8)); k3 = E.out(seg(T, 10.95, 11.25)) * (1 - seg(T, 14.95, 15.2)); k4 = E.out(seg(T, 16.1, 16.4)) * (1 - seg(T, 21.7, 21.95));
   drawRetina(k1); drawCones(k2); drawRods(k3); drawSwitch(k4); drawFollow(E.out(seg(T, 22.4, 22.75)) * (1 - seg(T, 23.7, 24.0)));
   if (sc.hud && sc.hud()) drawHud(sc.hud());

@@ -297,7 +297,7 @@ function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   LON = lampOn(T); LENSM.emissiveIntensity = 2.5 * LON; SHINE = eyeShine(); CEYE.emissiveIntensity = 1.6 * SHINE; }
 // über die Schulter (Kamera nah an der Lampe -> Augenleuchten sichtbar)
-const OTS = [[-3.75, 3.3, 1.0, -0.9, 1.6, 0.0, 40], [-3.55, 3.25, 0.95, -0.85, 1.6, 0.0, 40]];
+const OTS = [[-3.35, 4.6, 1.95, -0.8, 1.5, 0.0, 38], [-3.2, 4.5, 1.85, -0.8, 1.5, 0.0, 38]];
 const FRONT = [[X0 + 0.9, 3.0, Z0 + 5.2, X0 + 0.5, 2.9, Z0, 46], [X0 + 0.85, 2.95, Z0 + 4.8, X0 + 0.5, 2.9, Z0, 46]];
 const CAMP = [[X0 - 1.2, 3.7, Z0 + 8.0, X0, 3.45, Z0, 46], [X0 - 0.95, 3.65, Z0 + 7.5, X0, 3.45, Z0, 46]], CAMQ = [[X0 + 2.2, 3.7, Z0 + 8.2, X0 + 0.9, 3.4, Z0, 46], [X0 + 1.9, 3.65, Z0 + 7.7, X0 + 0.9, 3.4, Z0, 46]];
 
@@ -316,7 +316,7 @@ const SCN = [
   { t: 21.5, set: PARK, mood: MOOD.night, hud: () => ['UND BEN?', ''],
     upd(lt){ dT = T - END; mixMood(1); SAT = 0.55; ROT = 0.75; stand(T - END); aim(1); ben.head.rotation.y = -0.45; if (T > 22.5) surprised(1); camW(E.io(seg(lt, 0, 2.0)), FRONT[1], FRONT[0]); camFin(); } },
   { t: 23.5, set: PARK, mood: MOOD.night, hud: () => ['UND BEN?', 'TESTET ES ZEHNMAL'],
-    upd(lt){ dT = T - END; mixMood(1); SAT = 0.55; ROT = 1.45; stand(T - END); aim(1); camW(E.io(seg(T, 23.5, END - 0.3)), [-3.95, 3.35, 1.05, -0.9, 1.6, 0.0, 40], OTS[0]); camFin(); } },
+    upd(lt){ dT = T - END; mixMood(1); SAT = 0.55; ROT = 1.45; stand(T - END); aim(1); camW(E.io(seg(T, 23.5, END - 0.3)), [-3.5, 4.65, 2.05, -0.8, 1.5, 0.0, 38], OTS[0]); camFin(); } },
   { t: END - 0.3, set: PARK, mood: MOOD.night, loopin: 1,
     upd(lt){ dT = T - END; hookScene(T - END); camW(0, OTS[0], OTS[1]); camFin(); } },
 ];

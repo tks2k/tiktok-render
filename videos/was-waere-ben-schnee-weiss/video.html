@@ -272,7 +272,7 @@ function winter(on){ SNOWG.visible = on; SNOW.m.visible = on; }
 /* BEN mit klarem Eiswürfel */
 const SZ = 0.6, BP = END / 8;
 let CL = 1;
-const ICE = new THREE.Mesh(rbox(0.36, 0.36, 0.36, 0.05), new THREE.MeshStandardMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.42, roughness: 0.05, metalness: 0.0, depthWrite: false }));
+const ICE = new THREE.Mesh(rbox(0.46, 0.46, 0.46, 0.06), new THREE.MeshStandardMaterial({ color: 0xa8dcff, emissive: 0x3a6a8a, emissiveIntensity: 0.35, transparent: true, opacity: 0.62, roughness: 0.05, metalness: 0.0, depthWrite: false }));
 ben.el[0].add(ICE); ICE.position.set(0, -0.74, 0.16); ICE.renderOrder = 2;
 function stand(t){ winter(true); snowUpd(t); show(ben); bRest(ben, t, 0); place(ben, 0, 0, SZ, 0); eyeS = 1; bFace(ben, 0.2, 0.04);
   const u = ((t / BP) % 1 + 1) % 1, ex = u < 0.45 ? Math.sin(u / 0.45 * PI) : 0; ben.mouth.scale.y = Math.max(ben.mouth.scale.y, 1 + 0.6 * ex); }
@@ -411,7 +411,7 @@ function drawWhite(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const 
     g2.globalAlpha = a * seg(T, 22.4, 22.7); for (let i = 0; i < 14; i++){ const x = cx + 120 + (hsh(i) - 0.5) * 220, y = cy + 30 + (hsh(i + 7) - 0.5) * 120; g2.fillStyle = '#f4fbff'; g2.beginPath(); g2.moveTo(x, y - 22); g2.lineTo(x + 20, y + 8); g2.lineTo(x - 16, y + 16); g2.closePath(); g2.fill(); g2.stroke(); } txt('ZERSTOSSENES EIS', cx + 120, cy + 120, 32, '#ffffff'); }
   g2.restore(); }
 // Gedankenblase mit bunten Flocken
-function drawDream(a){ if (a <= 0) return; const q = wl(ben.head, 0.6, 1.4, 0); if (!q) return; g2.save(); g2.globalAlpha = a; const x = q[0] + 170, y = q[1] - 160;
+function drawDream(a){ if (a <= 0) return; const q = wl(ben.head, 0.6, 1.4, 0); if (!q) return; g2.save(); g2.globalAlpha = a; const x = q[0] + 200, y = q[1] + 40;
   g2.fillStyle = 'rgba(255,255,255,0.95)'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; for (const [dx, dy, r] of [[-120, 120, 16], [-85, 85, 26]]){ g2.beginPath(); g2.arc(x + dx, y + dy, r, 0, PI * 2); g2.fill(); g2.stroke(); }
   g2.beginPath(); g2.ellipse(x + 40, y - 20, 170, 110, 0, 0, PI * 2); g2.fill(); g2.stroke(); ['#ff4a7a', '#3ad05a', '#4a8aff', '#ffb03a', '#b04aff'].forEach((c, i) => flake(x - 70 + i * 55, y - 30 + 22 * Math.sin(T * 2 + i), 26, T + i, c, 6)); g2.restore(); }
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);

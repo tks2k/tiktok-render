@@ -329,7 +329,7 @@ function boldLines(words, cy, size, maxW, act, pop, col){
 function fitSize(text, size, maxW){ g2.font = `900 ${size}px ${SANS}`; const w = g2.measureText(text).width; return w > maxW ? size * maxW / w : size; }
 function drawHook(a, sc){
   if (a <= 0) return; g2.save(); g2.globalAlpha = a; g2.drawImage(band, 0, 340, W, 520);
-  const s1 = fitSize('WOLLPULLI IN', 120, 960), s2 = fitSize('DER WÄSCHE?', 120, 1000);
+  const s1 = Math.min(fitSize('WARUM SCHRUMPFT', 110, 960), fitSize('BENS WOLLPULLI', 110, 960)), s2 = fitSize('IN DER WÄSCHE?', 110, 960);
   g2.translate(W / 2, 600); g2.scale(sc, sc); g2.translate(-W / 2, -600);
   boldLines(['WARUM', 'SCHRUMPFT'], 425, s1, 1000, -1, 0); boldLines(['BENS', 'WOLLPULLI'], 545, s1, 1000, -1, 0, '#ff6a6a'); boldLines(['IN', 'DER', 'WÄSCHE?'], 665, s2, 1000, -1, 0);
   g2.restore();

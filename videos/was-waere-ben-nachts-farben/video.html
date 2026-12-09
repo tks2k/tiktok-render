@@ -262,6 +262,7 @@ const LAMP = new THREE.PointLight(0xffd29a, 2.2, 14, 1.6); LAMP.position.set(1.9
 const SCAR = new THREE.Group(); ben.head.add(SCAR);
 (function(){ const m = mat(0xa8463f, { roughness: 0.7 }); const s = new THREE.Mesh(rbox(0.075, 0.72, 0.03, 0.012, 1), m); s.position.set(0.25, 0.55, 0.522); s.rotation.z = -0.13; SCAR.add(s);
   for (const y of [0.36, 0.55, 0.74]){ const c = new THREE.Mesh(rbox(0.16, 0.035, 0.03, 0.01, 1), m); c.position.set(0.25 + (y - 0.55) * 0.13, y, 0.528); c.rotation.z = -0.13; SCAR.add(c); } })();
+PARK.children.forEach(c => { if (c.geometry && c.geometry.type === 'SphereGeometry' && c.geometry.parameters.radius === 0.07) c.visible = false; });
 /* Katze auf der Bank (orange) */
 const CAT = new THREE.Group(); PARK.add(CAT); CAT.position.set(-0.7, BY, 0.0); CAT.rotation.y = 0.5;
 let CTAIL;

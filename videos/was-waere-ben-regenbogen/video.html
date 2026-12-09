@@ -254,7 +254,7 @@ const SCAR = new THREE.Group(); ben.head.add(SCAR);
   for (const y of [0.36, 0.55, 0.74]){ const c = new THREE.Mesh(rbox(0.16, 0.035, 0.03, 0.01, 1), m); c.position.set(0.25 + (y - 0.55) * 0.13, y, 0.528); c.rotation.z = -0.13; SCAR.add(c); } })();
 /* Regenbogen weit hinten + Regen in der Ferne (Sonne kommt von vorn = in Bens Rücken) */
 const RAIN_C = [0xff3b30, 0xff9500, 0xffd60a, 0x34c759, 0x0a84ff, 0x3a3aff, 0xaf52de];
-const BOW = new THREE.Group(); PARK.add(BOW); BOW.position.set(-6, -4, -70);
+const BOW = new THREE.Group(); PARK.add(BOW); BOW.position.set(-6, -13, -70);
 RAIN_C.forEach((c, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(40 - i * 1.1, 0.55, 6, 96, PI), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, fog: false, depthWrite: false })); t.renderOrder = -1; BOW.add(t); });
 const RAIN = (function(){ const N = 400, g = new THREE.BufferGeometry(), p = new Float32Array(N * 3); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xb8c8e0, size: 0.18, transparent: true, opacity: 0.55, fog: false })); m.frustumCulled = false; PARK.add(m);
   const sd = []; for (let i = 0; i < N; i++) sd.push([hsh(i * 5) * 80 - 40, -25 - hsh(i * 7 + 1) * 30, hsh(i * 11 + 2)]); return { g, p, sd, N }; })();

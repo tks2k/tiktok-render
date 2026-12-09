@@ -405,7 +405,7 @@ function drawSwitch(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const
   CC.forEach((c, i) => cone(cx - 300 + i * 90, cy - 40, 1.0, c, 1 - 0.75 * off)); for (let i = 0; i < 3; i++) rod(cx + 120 + i * 90, cy - 40, 1.0, on * (0.6 + 0.4 * Math.sin(T * 3 + i)));
   g2.globalAlpha = a * off; txt('AUS', cx - 210, cy + 120, 46, '#ff6a4a'); g2.globalAlpha = a * on; txt('AN', cx + 210, cy + 120, 46, '#9be37a'); g2.restore(); }
 // Katze: eigentlich orange
-function drawCatTag(a){ if (a <= 0) return; const q = wl(CAT, 0, 0.9, 0); if (!q) return; g2.save(); g2.globalAlpha = a; txt('EIGENTLICH ORANGE', q[0], q[1] - 70, 44, '#ff9a3a'); g2.restore(); }
+function drawCatTag(a){ if (a <= 0) return; const q = wl(CAT, 0, 0.9, 0); if (!q) return; g2.save(); g2.globalAlpha = a; txt('EIGENTLICH ORANGE', q[0], q[1] - 15, 44, '#ff9a3a'); g2.restore(); }
 // Socken: wahre Farben
 function drawSocks(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; [['ROT', '#ff4a3a'], ['GRÜN', '#3ad05a']].forEach((s, i) => { const q = wl(ben.legs[i], 0, -0.77, 0.3); if (!q) return;
   g2.lineWidth = 8; g2.strokeStyle = s[1]; g2.beginPath(); g2.arc(q[0], q[1], 70, 0, PI * 2); g2.stroke(); txt(s[0], q[0] + (i ? 120 : -120), q[1] - 90, 52, s[1]); }); g2.restore(); }

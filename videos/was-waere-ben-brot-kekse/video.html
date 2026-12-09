@@ -328,7 +328,7 @@ function drawHook(a, sc){
   if (a <= 0) return; g2.save(); g2.globalAlpha = a; g2.drawImage(band, 0, 340, W, 520);
   const s1 = fitSize('BROT HART,', 120, 960), s2 = fitSize('ABER KEKSE WEICH?', 110, 1000);
   g2.translate(W / 2, 600); g2.scale(sc, sc); g2.translate(-W / 2, -600);
-  boldLines(['WARUM', 'WIRD'], 470, s1, 1000, -1, 0); boldLines(['BROT', 'HART,'], 590, s1, 1000, -1, 0); boldLines(['ABER', 'KEKSE', 'WEICH?'], 715, s2, 1000, -1, 0, '#ffc070');
+  boldLines(['WARUM', 'WIRD'], 425, s1, 1000, -1, 0); boldLines(['BROT', 'HART,'], 540, s1, 1000, -1, 0); boldLines(['ABER', 'KEKSE', 'WEICH?'], 750, s2, 1000, -1, 0, '#ffc070');
   g2.restore();
 }
 function drawSubs(){

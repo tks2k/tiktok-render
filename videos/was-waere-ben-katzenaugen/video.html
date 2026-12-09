@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Was wäre Ben? – Katzenaugen</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#out{width:min(100vw,56.25vh);width:min(100vw,calc(100dvh*9/16));height:auto;aspect-ratio:9/16;display:block}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.62);color:#fff;text-align:center;padding:24px}
+#ui.hidden{display:none}
+#ui h1{font:italic 700 28px Georgia,"Times New Roman",serif;margin:0 0 4px;line-height:1.2;max-width:360px}
+#ui p{margin:0 0 6px;opacity:.85;font-size:14px;max-width:330px;line-height:1.35}
+button{font:800 17px system-ui,-apple-system,sans-serif;padding:14px 22px;border-radius:14px;border:0;min-width:270px;cursor:pointer}
+.b1{background:#E8B21F;color:#000}.b2{background:#E0262B;color:#fff}.b3{background:#3bd16f;color:#000}
+#recdot{position:fixed;top:10px;right:12px;color:#ff3b3b;font:800 13px system-ui;display:none;text-shadow:0 0 4px #000}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>')</script>
+</head>
+<body>
+<div id="wrap"><canvas id="out" width="1080" height="1920"></canvas></div>
+<div id="recdot">● REC</div>
+<div id="ui"></div>
+<script>
+(function(){
+if (!window.THREE){ document.getElementById('ui').innerHTML = '<h1>3D-Engine konnte nicht geladen werden</h1><p>Bitte mit Internetverbindung in Safari, Chrome oder Edge öffnen.</p>'; return; }
+const CM = THREE.ColorManagement; if (CM){ if ('legacyMode' in CM) CM.legacyMode = false; if ('enabled' in CM) CM.enabled = true; }
+
+/* =========================================================
+   GRUNDSETUP
+   ========================================================= */
+const W = 1080, H = 1920, END = 26.69;
+const out = document.getElementById('out'), g2 = out.getContext('2d');
+const ui = document.getElementById('ui'), recdot = document.getElementById('recdot');
+const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, p) => a + (b - a) * p;
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const bump = (t, a, b) => (t <= a || t >= b) ? 0 : Math.pow(Math.sin(Math.PI * (t - a) / (b - a)), 2);
+const E = {
+  io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  out: p => 1 - Math.pow(1 - p, 3),
+  back: p => { const c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+};
+function aLerp(a, b, p){ let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * p; }
+let seed = 5;
+function rnd(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xffffff, 30, 140);
+const cam = new THREE.PerspectiveCamera(36, W / H, 0.2, 3000); scene.add(cam);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.camera.near = 1; sun.shadow.camera.far = 220;
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0xffffff, 0.25); scene.add(fill);
+
+// Umgebungslicht-Reflexionen (Tag / Nacht)
+let envDay = null, envNight = null;
+try {
+  const pm = new THREE.PMREMGenerator(renderer);
+  const mkEnv = (top, bot, lamp) => {
+    const s = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 24, 12), pos = geo.attributes.position;
+    const col = new Float32Array(pos.count * 3), cT = new THREE.Color(top), cB = new THREE.Color(bot), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++){ c.copy(cB).lerp(cT, clamp01(pos.getY(i) / 100 + 0.5)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    s.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(34, 2, 34), new THREE.MeshBasicMaterial({ color: lamp })); b.position.set(12, 40, 14); s.add(b);
+    return pm.fromScene(s, 0.04).texture;
+  };
+  envDay = mkEnv(0xdfe8f5, 0x8a8078, 0xffffff); envNight = mkEnv(0x1c2c58, 0x0a1020, 0x6f8fd8);
+} catch (e) { envDay = envNight = null; }
+
+/* =========================================================
+   BAUSTEINE: abgerundete Boxen, Materialien, Instanzen
+   ========================================================= */
+const geoCache = {};
+function rbox(w, h, d, r, sg){
+  r = r === undefined ? 0.06 : r; sg = sg || 2;
+  const key = [w, h, d, r, sg].join(','); if (geoCache[key]) return geoCache[key];
+  r = Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3);
+  const n = 2 * sg + 1, g = new THREE.BoxGeometry(w, h, d, n, n, n), p = g.attributes.position, nm = g.attributes.normal;
+  const half = [w / 2, h / 2, d / 2], v = [0, 0, 0], inn = [0, 0, 0];
+  for (let i = 0; i < p.count; i++){
+    v[0] = p.getX(i); v[1] = p.getY(i); v[2] = p.getZ(i);
+    for (let a = 0; a < 3; a++){
+      const hh = half[a], idx = Math.round((v[a] + hh) / (2 * hh / n)), lo = idx <= sg, k = lo ? idx : n - idx;
+      v[a] = (lo ? -1 : 1) * (hh - r * (k / sg)); inn[a] = Math.max(-(hh - r), Math.min(hh - r, v[a]));
+    }
+    let dx = v[0] - inn[0], dy = v[1] - inn[1], dz = v[2] - inn[2]; const len = Math.hypot(dx, dy, dz) || 1; dx /= len; dy /= len; dz /= len;
+    p.setXYZ(i, inn[0] + dx * r, inn[1] + dy * r, inn[2] + dz * r); nm.setXYZ(i, dx, dy, dz);
+  }
+  return geoCache[key] = g;
+}
+const mats = {};
+function mat(c, o){ const k = c + (o ? JSON.stringify(o) : ''); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.62, metalness: 0, envMapIntensity: 0.55 }, o || {}))); }
+const GOLD = mat(0xe2b23a, { roughness: 0.3, metalness: 0.4, envMapIntensity: 1.2 });
+const BLACK = mat(0x17171c, { roughness: 0.3 }), WHITEB = new THREE.MeshBasicMaterial({ color: 0xffffff });
+function P(par, geo, m, x, y, z){ const me = new THREE.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); me.castShadow = true; me.receiveShadow = true; par.add(me); return me; }
+function rod(par, m, a, b, r){
+  const A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]), d = B.clone().sub(A), L = d.length();
+  const me = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 8), m); me.position.copy(A).add(B).multiplyScalar(0.5);
+  me.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); me.castShadow = true; par.add(me); return me;
+}
+const _E = new THREE.Euler(), _Q = new THREE.Quaternion(), _P = new THREE.Vector3(), _S = new THREE.Vector3(), _B = new THREE.Matrix4(), _T = new THREE.Matrix4();
+function Inst(n, defs, s){
+  const o = { g: new THREE.Group(), n, x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), yaw: new Float32Array(n), lean: new Float32Array(n), sc: new Float32Array(n).fill(s || 1) };
+  const parts = defs.map(d => {
+    const im = new THREE.InstancedMesh(d.g, d.m, n); im.castShadow = !d.noShadow; im.receiveShadow = !d.noShadow; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const off = new THREE.Matrix4(); if (d.rz) off.makeRotationZ(d.rz); off.setPosition(d.x || 0, d.y || 0, d.z || 0); o.g.add(im); return { im, off, dyn: d.dyn };
+  });
+  o.parts = parts;
+  o.flush = function(t){
+    for (let i = 0; i < n; i++){
+      _E.set(o.lean[i], o.yaw[i], 0, 'YXZ'); _Q.setFromEuler(_E); _P.set(o.x[i], o.y[i], o.z[i]); _S.setScalar(Math.max(1e-4, o.sc[i])); _B.compose(_P, _Q, _S);
+      for (const p of parts){ _T.multiplyMatrices(_B, p.dyn ? p.dyn(i, t) : p.off); p.im.setMatrixAt(i, _T); }
+    }
+    for (const p of parts) p.im.instanceMatrix.needsUpdate = true;
+  };
+  return o;
+}
+function crowdDefs(o){
+  const bh = o.bh || 1.9, d = [];
+  d.push({ g: rbox(1.0, bh, 0.64, 0.1, 1), m: mat(o.body), y: bh / 2 });
+  if (o.belt) d.push({ g: rbox(1.04, 0.12, 0.68, 0.03, 1), m: o.belt, y: bh * 0.45 });
+  if (o.stripe) d.push({ g: rbox(0.13, bh * 0.86, 0.04, 0.015, 1), m: mat(o.stripe), x: 0.24, y: bh * 0.52, z: 0.325 });
+  d.push({ g: rbox(0.98, 0.86, 0.92, 0.12, 1), m: mat(0xf2c6a2), y: bh + 0.4 });
+  d.push({ g: rbox(1.05, 0.3, 0.99, 0.1, 1), m: o.top, y: bh + 0.8, z: -0.01 });
+  if (o.crest) d.push({ g: rbox(0.17, 0.24, 0.62, 0.06, 1), m: mat(0xc8281e), y: bh + 1.05 });
+  [-1, 1].forEach(s => {
+    d.push({ g: rbox(0.12, 0.17, 0.05, 0.02, 1), m: BLACK, x: s * 0.21, y: bh + 0.42, z: 0.455 });
+    d.push({ g: rbox(0.27, 0.075, 0.07, 0.025, 1), m: mat(0x2e1a10), x: s * 0.21, y: bh + 0.6, z: 0.46, rz: s * 0.24 * (o.angry || 0) });
+  });
+  d.push({ g: rbox(0.16, 0.25, 0.17, 0.06, 1), m: mat(0xe8b592), y: bh + 0.33, z: 0.5 });
+  return d;
+}
+const LEGION = { body: 0xc8281e, belt: GOLD, top: GOLD, crest: 1, angry: 0.6 };
+const SENATOR = { body: 0xefece6, stripe: 0x8a2a3a, top: mat(0x3a2416), angry: 1 };
+
+/* =========================================================
+   FIGUREN MIT ELLBOGEN (Boxer, Ben, Ringrichter)
+   ========================================================= */
+function boxer(o){
+  const skin = mat(o.skin || 0xf2c6a2), hairM = mat(o.hair || 0x3a2416), topM = o.top ? mat(o.top) : skin;
+  const root = new THREE.Group(), body = new THREE.Group(); root.rotation.order = 'YXZ'; body.position.y = 1.0; root.add(body);
+  const legs = [], sh = [], el = [], eyes = [], brw = [];
+  [-1, 1].forEach(s => {
+    const lg = new THREE.Group(); lg.position.x = s * 0.26; body.add(lg);
+    P(lg, rbox(0.44, 0.86, 0.46, 0.07), o.pants ? mat(o.pants) : skin, 0, -0.42, 0);
+    P(lg, rbox(0.5, 0.2, 0.66, 0.07), mat(o.shoe || 0x1c1c22), 0, -0.9, 0.08); if (o.sole) P(lg, rbox(0.52, 0.06, 0.68, 0.02, 1), mat(o.sole), 0, -0.98, 0.08);
+    legs.push(lg);
+  });
+  const torso = new THREE.Group(); body.add(torso);
+  P(torso, rbox(1.0, 1.05, 0.56, 0.09), topM, 0, 0.52, 0);
+  P(torso, rbox(1.08, 0.42, 0.64, 0.08), mat(o.shorts || o.pants || 0x222222), 0, 0, 0);
+  if (o.band) P(torso, rbox(1.1, 0.12, 0.66, 0.03, 1), mat(o.band), 0, 0.17, 0);
+  if (o.trim){ P(torso, rbox(0.05, 0.86, 0.02, 0.008, 1), mat(o.trim), 0, 0.58, 0.285); P(torso, rbox(1.03, 0.1, 0.59, 0.03, 1), mat(o.trim), 0, 0.24, 0); P(torso, rbox(0.86, 0.24, 0.3, 0.08), topM, 0, 1.0, -0.33); }
+  if (o.refStripes) for (let k = -2; k <= 2; k++) P(torso, rbox(0.07, 0.8, 0.02, 0.008, 1), mat(0x15151a), k * 0.19, 0.62, 0.285);
+  [-1, 1].forEach(s => {
+    const a = new THREE.Group(); a.position.set(s * 0.67, 0.92, 0); torso.add(a); P(a, rbox(0.31, 0.56, 0.36, 0.07), topM, 0, -0.2, 0);
+    const e = new THREE.Group(); e.position.y = -0.46; a.add(e); P(e, rbox(0.29, 0.5, 0.34, 0.07), topM, 0, -0.2, 0);
+    if (o.trim) P(e, rbox(0.31, 0.08, 0.36, 0.03, 1), mat(o.trim), 0, -0.42, 0);
+    if (o.glove){ P(e, rbox(0.46, 0.46, 0.46, 0.16), mat(o.glove, { roughness: 0.4 }), 0, -0.62, 0.02); P(e, rbox(0.36, 0.12, 0.38, 0.04, 1), mat(0xf4f4f4), 0, -0.4, 0); }
+    else P(e, rbox(0.3, 0.28, 0.34, 0.08), skin, 0, -0.56, 0);
+    sh.push(a); el.push(e);
+  });
+  P(torso, rbox(0.38, 0.2, 0.38, 0.05, 1), skin, 0, 1.09, 0);
+  const head = new THREE.Group(); head.position.y = 1.13; torso.add(head);
+  P(head, rbox(1.12, 1.0, 1.02, 0.13), skin, 0, 0.55, 0);
+  P(head, rbox(1.19, 0.32, 1.09, 0.1), hairM, 0, 1.0, -0.01); P(head, rbox(1.19, 0.5, 0.34, 0.1), hairM, 0, 0.78, -0.39);
+  if (o.headband) P(head, rbox(1.16, 0.15, 1.06, 0.04, 1), mat(o.headband), 0, 0.8, 0);
+  [-1, 1].forEach(s => {
+    P(head, rbox(0.09, 0.22, 0.18, 0.04, 1), skin, s * 0.59, 0.46, -0.04);
+    const e = P(head, rbox(0.15, 0.21, 0.06, 0.03, 1), BLACK, s * 0.25, 0.56, 0.5); P(e, rbox(0.06, 0.07, 0.03, 0.01, 1), WHITEB, 0.03, 0.05, 0.022); eyes.push(e);
+    brw.push(P(head, rbox(0.31, 0.09, 0.08, 0.035, 1), mat(0x2a1a10), s * 0.25, 0.79, 0.52));
+  });
+  const c = new THREE.Color(o.skin || 0xf2c6a2).multiplyScalar(0.9);
+  P(head, rbox(0.18, 0.31, 0.2, 0.07), new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, envMapIntensity: 0.55 }), 0, 0.45, 0.58);
+  const mouth = P(head, rbox(0.25, 0.06, 0.04, 0.02, 1), mat(0x6a2018), 0.02, 0.2, 0.512);
+  return { root, body, torso, head, sh, el, legs, eyes, brows: brw, mouth };
+}
+function place(r, x, y, z, yaw){ r.root.position.set(x, y, z); r.root.rotation.set(0, yaw, 0); }
+function bRest(r, t, k){
+  r.body.position.set(0, 1, 0); r.body.rotation.set(0, 0, 0); r.torso.rotation.set(0, 0, 0); r.head.rotation.set(0, 0, 0);
+  r.sh[0].rotation.set(0, 0, -0.07); r.sh[1].rotation.set(0, 0, 0.07); r.el[0].rotation.set(-0.1, 0, 0); r.el[1].rotation.set(-0.1, 0, 0);
+  r.legs[0].rotation.set(0, 0, 0); r.legs[1].rotation.set(0, 0, 0); r.mouth.scale.set(1, 1, 1); r.mouth.rotation.z = 0;
+  const b = Math.sin(t * 2.1 + k); r.torso.scale.y = 1 + b * 0.012; r.head.position.y = 1.13 + b * 0.012;
+  const ph = (t + k * 1.37) % 3.4, bl = ph < 0.14 ? Math.abs(Math.cos(Math.PI * ph / 0.14)) : 1; r.eyes.forEach(e => e.scale.y = Math.max(0.08, bl));
+  bFace(r, 0, 0);
+}
+function bFace(r, m, open){ r.brows[0].rotation.z = -0.32 * m; r.brows[1].rotation.z = 0.32 * m; const y = 0.79 + (m < 0 ? -m * 0.05 : -m * 0.015); r.brows[0].position.y = y; r.brows[1].position.y = y; r.mouth.scale.y = 1 + open * 4; }
+function guard(r, t, k){
+  const b = Math.sin(t * 7 + k); r.body.position.y = 0.93 + Math.abs(b) * 0.06; r.torso.rotation.set(0.12, 0.4, 0); r.head.rotation.y = -0.35;
+  r.legs[0].rotation.set(-0.3, 0, -0.12); r.legs[1].rotation.set(0.35, 0, 0.12);
+  r.sh[0].rotation.set(-1.0, 0, 0.15); r.el[0].rotation.x = -1.75; r.sh[1].rotation.set(-0.85, 0, -0.15); r.el[1].rotation.x = -1.85;
+}
+function strike(r, p, i){
+  if (p <= 0) return;
+  r.sh[i].rotation.x = lerp(r.sh[i].rotation.x, -1.57, p); r.sh[i].rotation.z = lerp(r.sh[i].rotation.z, 0, p); r.el[i].rotation.x = lerp(r.el[i].rotation.x, -0.03, p);
+  r.torso.rotation.y += (i ? -0.85 : 0.3) * p; r.torso.rotation.x += 0.1 * p; r.body.position.z += 0.3 * p; r.legs[1].rotation.x += 0.2 * p;
+}
+function pc(lt, t0, hold){ hold = hold || 0.14; const x = lt - t0; if (x <= 0) return 0; if (x < 0.09) return E.out(x / 0.09); if (x < 0.09 + hold) return 1; if (x < 0.35 + hold) return 1 - E.io((x - 0.09 - hold) / 0.26); return 0; }
+function rag(r, t, k){
+  r.body.position.y = 1; r.torso.rotation.set(-0.2, 0, 0); r.head.rotation.set(-0.3, 0, 0);
+  r.sh[0].rotation.set(Math.sin(t * 9 + k) * 0.6, 0, -2.0); r.sh[1].rotation.set(Math.cos(t * 8 + k) * 0.6, 0, 2.0); r.el[0].rotation.x = -0.5; r.el[1].rotation.x = -0.5;
+  r.legs[0].rotation.set(Math.sin(t * 10 + k) * 0.7, 0, -0.45); r.legs[1].rotation.set(-Math.sin(t * 10 + k) * 0.7, 0, 0.45); bFace(r, -1, 1);
+}
+function idle(r){ r.sh[0].rotation.set(0.05, 0, -0.1); r.sh[1].rotation.set(0.05, 0, 0.1); }
+function wlk(r, ph, a){ const s = Math.sin(ph); r.legs[0].rotation.x = s * 0.75 * a; r.legs[1].rotation.x = -s * 0.75 * a; r.sh[0].rotation.x = -s * 0.7 * a; r.sh[1].rotation.x = s * 0.7 * a; r.el[0].rotation.x = -0.9 * a; r.el[1].rotation.x = -0.9 * a; r.body.position.y = 1 + (Math.abs(Math.cos(ph)) * 0.08 - 0.03) * a; r.torso.rotation.x = 0.15 * a; }
+const hsh = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+/* =========================================================
+   FIGUREN
+   ========================================================= */
+const SK = 0xE9C3A0;
+const ben = boxer({ top: 0xE8B21F, trim: 0xC4920F, pants: 0x1F2A44, shoe: 0xf2f2f2, sole: 0x9a9a9a, hair: 0x3A2616, skin: SK });
+const ALL = [ben]; scene.add(ben.root);
+function show(){ ALL.forEach(r => r.root.visible = false); for (let i = 0; i < arguments.length; i++) arguments[i].root.visible = true; }
+function sit(r, seatY){ r.body.position.y = seatY + 0.18; r.legs[0].rotation.x = -1.5; r.legs[1].rotation.x = -1.5; r.torso.rotation.x = 0.08; }
+const PI = Math.PI, V3 = new THREE.Vector3(), _w = new THREE.Vector3();
+function wpos(o, v){ o.updateWorldMatrix(true, false); return (v || _w).setFromMatrixPosition(o.matrixWorld); }
+function anchor(par, x, y, z){ const o = new THREE.Object3D(); o.position.set(x, y, z); par.add(o); return o; }
+
+/* =========================================================
+   STIMMUNG: Tag <-> Nacht (stufenlos)
+   ========================================================= */
+const MOOD = { day: { bg: 0x8ac4f0, fog: [0x9ad0f4, 40, 160], hemi: [0xf4faff, 0x5a7a40, 1.15], sun: [0xfff2dc, 1.35], fill: [0xffffff, 0.45] },
+  night: { bg: 0x0c1734, fog: [0x0c1734, 30, 110], hemi: [0x8a9ad0, 0x1c2430, 0.42], sun: [0xb0c0ff, 0.42], fill: [0x9fb0ff, 0.25] } };
+const SR = 12; { const c = sun.shadow.camera; c.left = -SR; c.right = SR; c.top = SR; c.bottom = -SR; c.near = 1; c.far = 80; c.updateProjectionMatrix(); }
+const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function lc(o, a, b, k){ _c1.setHex(a); _c2.setHex(b); o.copy(_c1).lerp(_c2, k); }
+let NK = 1, SAT = 0.15;
+function mixMood(k){ const d = MOOD.day, n = MOOD.night; NK = k; if (!(scene.background && scene.background.isColor)) scene.background = new THREE.Color();
+  lc(scene.background, d.bg, n.bg, k); lc(scene.fog.color, d.fog[0], n.fog[0], k); scene.fog.near = lerp(d.fog[1], n.fog[1], k); scene.fog.far = lerp(d.fog[2], n.fog[2], k); scene.environment = null;
+  lc(hemi.color, d.hemi[0], n.hemi[0], k); lc(hemi.groundColor, d.hemi[1], n.hemi[1], k); hemi.intensity = lerp(d.hemi[2], n.hemi[2], k); lc(sun.color, d.sun[0], n.sun[0], k); sun.intensity = lerp(d.sun[1], n.sun[1], k);
+  sun.position.set(lerp(8, -10, k), lerp(18, 16, k), lerp(12, 8, k)); sun.target.position.set(0, 0, 0); lc(fill.color, d.fill[0], n.fill[0], k); fill.intensity = lerp(d.fill[1], n.fill[1], k); fill.position.set(-8, 6, 14);
+  if (typeof LAMP !== 'undefined') LAMP.intensity = 2.2 * k; }
+function setMood(m){ mixMood(m === MOOD.day ? 0 : 1); }
+/* SET: Park mit Bank und Mülleimer (Nacht) */
+const PARK = new THREE.Group(); scene.add(PARK); const SETS = [PARK];
+const BY = 0.86;
+(function(){ const g = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x6aa850, { roughness: 1 })); g.rotation.x = -PI / 2; g.receiveShadow = true; PARK.add(g);
+  const pm = new THREE.Mesh(new THREE.PlaneGeometry(200, 2.8), mat(0xd8c49a, { roughness: 1 })); pm.rotation.x = -PI / 2; pm.position.set(0, 0.01, 2.6); PARK.add(pm);
+  const tr = mat(0x5a3e28), lf = mat(0x3f8a3a, { roughness: 0.9, flatShading: true });
+  for (let i = 0; i < 16; i++){ const x = -30 + i * 4 + hsh(i) * 2, z = -6 - hsh(i + 3) * 10; P(PARK, new THREE.CylinderGeometry(0.25, 0.35, 3, 6), tr, x, 1.5, z); P(PARK, new THREE.DodecahedronGeometry(1.7 + hsh(i) * 0.8, 0), lf, x, 3.7, z); }
+  const wd = mat(0x9a6a3a, { roughness: 0.8 }), ir = mat(0x2a2a30, { metalness: 0.5, roughness: 0.4 });
+  P(PARK, rbox(3.6, 0.12, 0.8, 0.04), wd, 0, BY - 0.06, 0); P(PARK, rbox(3.6, 0.7, 0.1, 0.03), wd, 0, BY + 0.45, -0.42);
+  [-1.6, 1.6].forEach(x => { P(PARK, rbox(0.1, BY, 0.7, 0.02), ir, x, BY / 2, 0); });
+  P(PARK, new THREE.CylinderGeometry(0.35, 0.3, 1.0, 14), mat(0x3a6a4a, { roughness: 0.6 }), 2.6, 0.5, 0.3);
+  const fl = [mat(0xf2e24a), mat(0xf2f2f2), mat(0xd85ab8)]; for (let i = 0; i < 60; i++) P(PARK, new THREE.SphereGeometry(0.07, 6, 4), fl[i % 3], (hsh(i * 3) - 0.5) * 18, 0.08, -2 - hsh(i * 5) * 6);
+})();
+
+/* Laterne + Mond */
+const LAMP = new THREE.PointLight(0xffd29a, 2.2, 14, 1.6); LAMP.position.set(1.9, 3.3, -0.6); PARK.add(LAMP);
+(function(){ const ir = mat(0x2a2a30, { metalness: 0.5, roughness: 0.4 }); P(PARK, new THREE.CylinderGeometry(0.07, 0.09, 3.4, 8), ir, 1.9, 1.7, -0.8);
+  P(PARK, new THREE.SphereGeometry(0.22, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }), 1.9, 3.45, -0.8);
+  const mo = new THREE.Mesh(new THREE.SphereGeometry(4, 20, 14), new THREE.MeshBasicMaterial({ color: 0xf2f0dc, fog: false })); mo.position.set(-40, 34, -90); PARK.add(mo); })();
+/* BEN */
+const SCAR = new THREE.Group(); ben.head.add(SCAR);
+(function(){ const m = mat(0xa8463f, { roughness: 0.7 }); const s = new THREE.Mesh(rbox(0.075, 0.72, 0.03, 0.012, 1), m); s.position.set(0.25, 0.55, 0.522); s.rotation.z = -0.13; SCAR.add(s);
+  for (const y of [0.36, 0.55, 0.74]){ const c = new THREE.Mesh(rbox(0.16, 0.035, 0.03, 0.01, 1), m); c.position.set(0.25 + (y - 0.55) * 0.13, y, 0.528); c.rotation.z = -0.13; SCAR.add(c); } })();
+PARK.children.forEach(c => { if (c.geometry && c.geometry.type === 'SphereGeometry' && c.geometry.parameters.radius === 0.07) c.visible = false; });
+/* Katze auf der Bank (orange) */
+const CEYE = mat(0x3a8a3a, { emissive: 0xc8ff70, emissiveIntensity: 0 });
+const CAT = new THREE.Group(); PARK.add(CAT); CAT.position.set(-0.7, BY, 0.0); CAT.rotation.y = -0.35;
+let CTAIL;
+(function(){ const fur = mat(0xe8862a, { roughness: 0.8 }), lt = mat(0xf6c48a, { roughness: 0.8 });
+  P(CAT, rbox(0.34, 0.34, 0.5, 0.08), fur, 0, 0.2, 0); P(CAT, rbox(0.3, 0.27, 0.27, 0.07), fur, 0, 0.47, 0.18); P(CAT, rbox(0.2, 0.12, 0.06, 0.03), lt, 0, 0.41, 0.32);
+  [-1, 1].forEach(s => { const e = P(CAT, new THREE.ConeGeometry(0.06, 0.13, 4), fur, s * 0.09, 0.65, 0.17); e.rotation.y = PI / 4; P(CAT, rbox(0.05, 0.06, 0.02, 0.01, 1), CEYE, s * 0.07, 0.5, 0.315); });
+  CTAIL = new THREE.Group(); CTAIL.position.set(0, 0.25, -0.24); CAT.add(CTAIL); P(CTAIL, rbox(0.07, 0.45, 0.07, 0.03), fur, 0, 0.2, -0.04); })();
+
+const X0 = -2.45, Z0 = 0.35;
+/* Taschenlampe in Bens Hand */
+const FL = new THREE.Group(); ben.el[1].add(FL); FL.position.set(0, -0.98, 0.02);
+P(FL, new THREE.CylinderGeometry(0.075, 0.06, 0.34, 12), mat(0x2a2f3a, { roughness: 0.5, metalness: 0.4 }), 0, 0, 0);
+const LENSM = mat(0xfff2c0, { emissive: 0xfff2c0, emissiveIntensity: 0 }); P(FL, new THREE.CylinderGeometry(0.08, 0.08, 0.03, 12), LENSM, 0, -0.18, 0);
+let LON = 0, ROT = 0.6;
+function lampOn(t){ if (t < 3.4) return 1; if (t < 16.95) return 0; if (t < 23.6) return 1; if (t < 26.0) return Math.sin((t - 23.6) * PI * 2 * 2.1) > -0.2 ? 1 : 0; return 1; }
+function stand(t){ show(ben); bRest(ben, t, 0); place(ben, X0, 0, Z0, ROT); eyeS = 1; bFace(ben, 0.1, 0.03); CTAIL.rotation.z = 0.35 * Math.sin(t * 1.6); CTAIL.rotation.x = -0.3; }
+// Lampe auf die Katze richten
+function aim(a){ if (a <= 0) return; ben.sh[1].rotation.set(-1.45 * a, 0, 0.12 * a); ben.el[1].rotation.set(-0.15 * a, 0, 0); }
+function surprised(a){ if (a <= 0) return; bFace(ben, 0.3, 0.12); eyeS = 1 + 0.25 * a; }
+function hookScene(t){ mixMood(1); SAT = 0.55; ROT = 1.45; stand(t); aim(1); }
+const _ce = new THREE.Vector3(), _cl = new THREE.Vector3(), _cc = new THREE.Vector3();
+function eyeShine(){ CAT.updateWorldMatrix(true, true); _ce.set(0, 0.5, 0.33); CAT.localToWorld(_ce); FL.updateWorldMatrix(true, false); _cl.set(0, -0.18, 0); FL.localToWorld(_cl);
+  _cl.sub(_ce).normalize(); _cc.copy(cam.position).sub(_ce).normalize(); const d = _cl.dot(_cc); const k = clamp01((d - 0.88) / 0.09); return LON * k; }
+let SHINE = 0;
+
+/* KAMERA + Zustand */
+const cL = new THREE.Vector3();
+let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
+let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
+function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
+function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  LON = lampOn(T); LENSM.emissiveIntensity = 2.5 * LON; SHINE = eyeShine(); CEYE.emissiveIntensity = 1.6 * SHINE; }
+// über die Schulter (Kamera nah an der Lampe -> Augenleuchten sichtbar)
+const OTS = [[-3.75, 3.3, 1.0, -0.9, 1.6, 0.0, 40], [-3.55, 3.25, 0.95, -0.85, 1.6, 0.0, 40]];
+const FRONT = [[X0 + 0.9, 3.0, Z0 + 5.2, X0 + 0.5, 2.9, Z0, 46], [X0 + 0.85, 2.95, Z0 + 4.8, X0 + 0.5, 2.9, Z0, 46]];
+const CAMP = [[X0 - 1.2, 3.7, Z0 + 8.0, X0, 3.45, Z0, 46], [X0 - 0.95, 3.65, Z0 + 7.5, X0, 3.45, Z0, 46]], CAMQ = [[X0 + 2.2, 3.7, Z0 + 8.2, X0 + 0.9, 3.4, Z0, 46], [X0 + 1.9, 3.65, Z0 + 7.7, X0 + 0.9, 3.4, Z0, 46]];
+
+/* SZENEN (Tempo 1,10; "BEN!"-Sound bei 2.56 / 16.92 / 22.60, Ben öffnet dabei den Mund) */
+const SCN = [
+  { t: 0, set: PARK, mood: MOOD.night, hook: 1,
+    upd(lt){ dT = T; hookScene(T); camW(E.io(seg(lt, 0, 2.3)), OTS[0], OTS[1]); camFin(); } },
+  { t: 2.3, set: PARK, mood: MOOD.night, hook: 2,
+    upd(lt){ dT = T; mixMood(1); SAT = 0.55; ROT = 0.75; stand(T); aim(1); surprised(1); ben.head.rotation.y = -0.45; camW(E.io(seg(lt, 0, 1.1)), FRONT[0], FRONT[1]); camFin(); } },
+  { t: 3.4, set: PARK, mood: MOOD.night, hud: () => T < 5.3 ? ['LEUCHTEN SIE?', 'NICHT SELBST'] : ['HINTER DER NETZHAUT', 'EINE SPIEGELSCHICHT'],
+    upd(lt){ dT = T; mixMood(1); SAT = 0.55; ROT = 0.45; stand(T); camW(E.io(seg(lt, 0, 4.9)), CAMP[0], CAMP[1]); camFin(); } },
+  { t: 8.3, set: PARK, mood: MOOD.night, hud: () => T < 13.7 ? ['LICHT GEHT', 'ZWEIMAL DURCHS AUGE'] : ['KATZEN SEHEN', 'MEHR BEI WENIG LICHT'],
+    upd(lt){ dT = T; mixMood(1); SAT = 0.55; ROT = 0.45; stand(T); camW(E.io(seg(lt, 0, 8.6)), CAMQ[0], CAMQ[1]); camFin(); } },
+  { t: 16.9, set: PARK, mood: MOOD.night, hud: () => ['DAS LEUCHTEN =', 'DEIN EIGENES LICHT'],
+    upd(lt){ dT = T; mixMood(1); SAT = 0.55; ROT = 1.45; stand(T); aim(E.io(seg(T, 16.6, 16.95)) + (T > 16.95 ? 1 : 0) > 1 ? 1 : E.io(seg(T, 16.6, 16.95))); camW(E.io(seg(lt, 0, 4.6)), OTS[1], OTS[0]); camFin(); } },
+  { t: 21.5, set: PARK, mood: MOOD.night, hud: () => ['UND BEN?', ''],
+    upd(lt){ dT = T - END; mixMood(1); SAT = 0.55; ROT = 0.75; stand(T - END); aim(1); ben.head.rotation.y = -0.45; if (T > 22.5) surprised(1); camW(E.io(seg(lt, 0, 2.0)), FRONT[1], FRONT[0]); camFin(); } },
+  { t: 23.5, set: PARK, mood: MOOD.night, hud: () => ['UND BEN?', 'TESTET ES ZEHNMAL'],
+    upd(lt){ dT = T - END; mixMood(1); SAT = 0.55; ROT = 1.45; stand(T - END); aim(1); camW(E.io(seg(T, 23.5, END - 0.3)), [-3.95, 3.35, 1.05, -0.9, 1.6, 0.0, 40], OTS[0]); camFin(); } },
+  { t: END - 0.3, set: PARK, mood: MOOD.night, loopin: 1,
+    upd(lt){ dT = T - END; hookScene(T - END); camW(0, OTS[0], OTS[1]); camFin(); } },
+];
+const SUBS = [{"s": 3.677, "w": [["SIE", 3.677], ["LEUCHTEN", 3.811], ["GAR", 4.168]], "e": 4.259}, {"s": 4.259, "w": [["NICHT", 4.259], ["SELBST.", 4.504]], "e": 4.986}, {"s": 5.441, "w": [["HINTER", 5.441], ["DER", 5.641], ["NETZHAUT", 5.805]], "e": 6.295}, {"s": 6.295, "w": [["HABEN", 6.295], ["KATZEN", 6.55], ["EINE", 6.957]], "e": 7.186}, {"s": 7.186, "w": [["ART", 7.186]], "e": 7.398}, {"s": 7.398, "w": [["SPIEGELSCHICHT.", 7.398]], "e": 8.241}, {"s": 8.459, "w": [["LICHT,", 8.459]], "e": 8.841}, {"s": 8.841, "w": [["DAS", 8.841], ["INS", 8.986], ["AUGE", 9.168]], "e": 9.459}, {"s": 9.459, "w": [["FÄLLT,", 9.459]], "e": 9.939}, {"s": 9.939, "w": [["WIRD", 9.939]], "e": 10.155}, {"s": 10.155, "w": [["ZURÜCKGEWORFEN", 10.155]], "e": 10.968}, {"s": 10.968, "w": [["UND", 10.968], ["LÄUFT", 11.18], ["EIN", 11.459]], "e": 11.605}, {"s": 11.605, "w": [["ZWEITES", 11.605], ["MAL", 12.005], ["AN", 12.271]], "e": 12.386}, {"s": 12.386, "w": [["DEN", 12.386], ["SEHZELLEN", 12.514]], "e": 13.077}, {"s": 13.077, "w": [["VORBEI.", 13.077]], "e": 13.568}, {"s": 13.823, "w": [["SO", 13.823], ["HOLEN", 14.041], ["KATZEN", 14.332]], "e": 14.754}, {"s": 14.754, "w": [["VIEL", 14.754], ["MEHR", 15.045], ["AUS", 15.332]], "e": 15.556}, {"s": 15.556, "w": [["WENIG", 15.556], ["LICHT", 15.895], ["HERAUS.", 16.14]], "e": 16.659}, {"s": 18.045, "w": [["WAS", 18.045], ["DU", 18.239], ["LEUCHTEN", 18.361]], "e": 18.736}, {"s": 18.736, "w": [["SIEHST,", 18.736]], "e": 19.264}, {"s": 19.264, "w": [["IST", 19.264], ["NUR", 19.464], ["DAS", 19.609]], "e": 19.766}, {"s": 19.766, "w": [["LICHT", 19.766], ["DEINER", 20.034]], "e": 20.273}, {"s": 20.273, "w": [["EIGENEN", 20.273], ["LAMPE.", 20.645]], "e": 21.1}, {"s": 21.809, "w": [["UND", 21.809], ["BEN?", 21.991]], "e": 22.391}, {"s": 23.686, "w": [["HAT", 23.686], ["DAS", 23.832], ["MIT", 23.977]], "e": 24.105}, {"s": 24.105, "w": [["DER", 24.105], ["TASCHENLAMPE", 24.214]], "e": 24.783}, {"s": 24.783, "w": [["GLEICH", 24.783], ["ZEHNMAL", 25.141]], "e": 25.668}, {"s": 25.668, "w": [["GETESTET.", 25.668]], "e": 26.341}];
+
+function proj(v){ V3.copy(v).project(cam); return V3.z < 1 ? [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H] : null; }
+function benMark(){ if (eyeS !== null) ben.eyes[0].scale.y = eyeS; ben.eyes[1].scale.y = 0.12; ben.eyes[1].position.y = 0.53; let o = 0; for (const c of BENT){ const x = T - c; o = Math.max(o, seg(x, 0.17, 0.26) * (1 - 0.6 * seg(x, 0.6, 0.75)) * (1 - seg(x, 0.8, 0.95))); } if (o > 0){ ben.mouth.scale.y = Math.max(ben.mouth.scale.y, 1 + 2.6 * o); ben.mouth.position.y = 0.2 + 0.012 * o; } else ben.mouth.position.y = 0.2 - 0.05 * Math.min(1, Math.max(0, ben.mouth.scale.y - 1) / 3.5); ben.mouth.scale.x = Math.max(ben.mouth.scale.x, 1 + 0.25 * o); }
+const BENT = [2.558, 16.917, 22.604];
+/* =========================================================
+   TEXT (neues Format: fett, Großbuchstaben, aktives Wort gelb)
+   ========================================================= */
+const SANS = '"Arial Black", "Helvetica Neue", Arial, system-ui, sans-serif', SERIF = SANS;
+const band = document.createElement('canvas'); band.width = 8; band.height = 512;
+(function(){ const x = band.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, 'rgba(10,14,24,0)'); g.addColorStop(0.5, 'rgba(10,14,24,0.42)'); g.addColorStop(1, 'rgba(10,14,24,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 512); })();
+function boldLines(words, cy, size, maxW, act, pop, col){
+  g2.save(); g2.font = `900 ${size}px ${SANS}`; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
+  const spc = size * 0.28, lines = [[]]; let lw = 0;
+  words.forEach((w, i) => { const wd = g2.measureText(w).width; if (lw + wd > maxW && lines[lines.length - 1].length){ lines.push([]); lw = 0; } lines[lines.length - 1].push({ w, wd, i }); lw += wd + spc; });
+  const lh = size * 1.12, y0 = cy - (lines.length - 1) * lh / 2;
+  lines.forEach((ln, li) => { const tw = ln.reduce((a, b) => a + b.wd, 0) + spc * (ln.length - 1); let x = W / 2 - tw / 2;
+    ln.forEach(tk => { const on = tk.i === act, s = on ? 1 + 0.08 * pop : 1, y = y0 + li * lh;
+      g2.save(); g2.translate(x + tk.wd / 2, y); g2.scale(s, s);
+      g2.lineWidth = size * 0.2; g2.strokeStyle = '#0b1220'; g2.strokeText(tk.w, -tk.wd / 2, 0);
+      g2.fillStyle = on ? '#ffd23c' : (col || '#ffffff'); g2.fillText(tk.w, -tk.wd / 2, 0); g2.restore(); x += tk.wd + spc; }); });
+  g2.restore();
+}
+function fitSize(text, size, maxW){ g2.font = `900 ${size}px ${SANS}`; const w = g2.measureText(text).width; return w > maxW ? size * maxW / w : size; }
+function drawHook(a, sc){
+  if (a <= 0) return; g2.save(); g2.globalAlpha = a; g2.drawImage(band, 0, 340, W, 520);
+  const s1 = fitSize('WARUM LEUCHTEN', 120, 960), s2 = fitSize('KATZENAUGEN?', 140, 980);
+  g2.translate(W / 2, 600); g2.scale(sc, sc); g2.translate(-W / 2, -600);
+  boldLines(['WARUM', 'LEUCHTEN'], 535, s1, 1000, -1, 0); boldLines(['KATZENAUGEN?'], 670, s2, 1000, -1, 0, '#c8ff70');
+  g2.restore();
+}
+function drawSubs(){
+  let cur = null; for (const s of SUBS) if (T >= s.s && T < s.e) cur = s; if (!cur) return;
+  let act = 0; cur.w.forEach((w, i) => { if (T >= w[1]) act = i; });
+  const pop = clamp01(1 - (T - cur.w[act][1]) / 0.18), age = T - cur.s, a = E.out(clamp01(age / 0.08));
+  g2.save(); g2.globalAlpha = a; g2.drawImage(band, 0, 1060, W, 400);
+  const yy = 1260 + (1 - a) * 14;
+  if (cur.ben){ boldLines(cur.w.map(w => w[0]), yy, 112, 880, act, pop, '#ffffff'); g2.font = `900 34px ${SANS}`; g2.textAlign = 'center'; g2.fillStyle = '#ffd23c'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 8; g2.strokeText('— BEN', W / 2, yy + 100); g2.fillText('— BEN', W / 2, yy + 100); }
+  else boldLines(cur.w.map(w => w[0]), yy, 78, 880, act, pop);
+  g2.restore();
+}
+function drawHud(h){
+  if (!h) return; g2.save(); g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
+  const big = fitSize(h[0], 140, 880); g2.font = `900 ${big}px ${SANS}`; g2.lineWidth = 24; g2.strokeStyle = '#0b1220'; g2.strokeText(h[0], W / 2, 400); g2.fillStyle = '#ffffff'; g2.fillText(h[0], W / 2, 400);
+  if (h[1]){ g2.font = `900 40px ${SANS}`; g2.lineWidth = 10; g2.strokeText(h[1], W / 2, 500); g2.fillStyle = '#ffd23c'; g2.fillText(h[1], W / 2, 500); }
+  g2.restore();
+}
+function glowDot(x, y, r, col, a){ if (a <= 0) return; const g = g2.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, a) + ')'); g.addColorStop(0.25, col.replace('A', Math.min(1, a) * 0.9)); g.addColorStop(1, col.replace('A', 0)); g2.fillStyle = g; g2.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function wp(x, y, z){ return proj(new THREE.Vector3(x, y, z)); }
+function txt(s, x, y, size, col, al){ g2.font = `900 ${size}px ${SANS}`; g2.textAlign = al || 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round'; g2.lineWidth = size * 0.22; g2.strokeStyle = '#0b1220'; g2.strokeText(s, x, y); g2.fillStyle = col; g2.fillText(s, x, y); }
+const _p = new THREE.Vector3();
+function wl(o, x, y, z){ o.updateWorldMatrix(true, false); return proj(o.localToWorld(_p.set(x, y, z))); }
+function along(P, f){ let L = 0; const sg = []; for (let i = 1; i < P.length; i++){ const q = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); sg.push(q); L += q; } let r = f * L;
+  for (let i = 0; i < sg.length; i++){ if (r <= sg[i]){ const k = r / sg[i]; return [lerp(P[i][0], P[i + 1][0], k), lerp(P[i][1], P[i + 1][1], k)]; } r -= sg[i]; } return P[P.length - 1]; }
+function path(P){ g2.beginPath(); g2.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g2.lineTo(P[i][0], P[i][1]); }
+function star(x, y, r){ g2.beginPath(); for (let k = 0; k < 3; k++){ const a = k * PI / 3; g2.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); g2.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g2.stroke(); }
+function flame(x, y, s, a){ g2.save(); g2.globalAlpha = a; g2.translate(x, y); const w = 1 + 0.08 * Math.sin(T * 14);
+  g2.beginPath(); g2.moveTo(0, -1.1 * s * w); g2.bezierCurveTo(0.7 * s, -0.4 * s, 0.6 * s, 0.5 * s, 0, 0.55 * s); g2.bezierCurveTo(-0.6 * s, 0.5 * s, -0.7 * s, -0.4 * s, 0, -1.1 * s * w); g2.fillStyle = '#ff5a1f'; g2.fill();
+  g2.beginPath(); g2.moveTo(0, -0.5 * s * w); g2.bezierCurveTo(0.35 * s, -0.1 * s, 0.3 * s, 0.4 * s, 0, 0.45 * s); g2.bezierCurveTo(-0.3 * s, 0.4 * s, -0.35 * s, -0.1 * s, 0, -0.5 * s * w); g2.fillStyle = '#ffd23c'; g2.fill(); g2.restore(); }
+
+function chip(x, y, w, h){ g2.fillStyle = 'rgba(4,14,28,0.74)'; g2.beginPath(); g2.roundRect(x - w / 2, y - h / 2, w, h, 26); g2.fill(); }
+function bar(x, y, w, h, k, col){ g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(x, y, w, h); g2.fillStyle = col; g2.fillRect(x, y, w * k, h); }
+function brainIcon(x, y, s, c){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = c; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.ellipse(0, 0, 90, 62, 0, 0, PI * 2); g2.fill(); g2.stroke();
+  g2.strokeStyle = 'rgba(11,18,32,0.45)'; g2.lineWidth = 4; for (let k = 0; k < 4; k++){ g2.beginPath(); g2.arc(-45 + k * 30, -5, 22, 0.3, 2.7); g2.stroke(); } g2.restore(); }
+function handIcon(x, y, s){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = '#f2c6a2'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 5; g2.beginPath(); g2.roundRect(-36, -6, 72, 60, 14); g2.fill(); g2.stroke();
+  for (let k = 0; k < 4; k++){ g2.beginPath(); g2.roundRect(-34 + k * 18, -54, 14, 52, 7); g2.fill(); g2.stroke(); } g2.restore(); }
+function arrow(x0, y0, x1, y1, c, p, dash){ const x = lerp(x0, x1, p), y = lerp(y0, y1, p); g2.strokeStyle = c; g2.lineWidth = 9; g2.lineCap = 'round'; g2.setLineDash(dash ? [18, 14] : []); g2.beginPath(); g2.moveTo(x0, y0); g2.lineTo(x, y); g2.stroke(); g2.setLineDash([]);
+  if (p > 0.95){ const an = Math.atan2(y1 - y0, x1 - x0); g2.fillStyle = c; g2.beginPath(); g2.moveTo(x1, y1); g2.lineTo(x1 - 28 * Math.cos(an - 0.45), y1 - 28 * Math.sin(an - 0.45)); g2.lineTo(x1 - 28 * Math.cos(an + 0.45), y1 - 28 * Math.sin(an + 0.45)); g2.closePath(); g2.fill(); } }
+const PCX = () => W / 2, PCY = 770;
+
+// Auge im Schnitt: Linse links, Netzhaut + Spiegelschicht rechts
+function eyeX(cx, cy, mir){ g2.save(); g2.fillStyle = '#f4f4f4'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.arc(cx, cy, 160, 0, PI * 2); g2.fill(); g2.stroke();
+  g2.fillStyle = '#8ad0ff'; g2.beginPath(); g2.ellipse(cx - 150, cy, 26, 70, 0, 0, PI * 2); g2.fill(); g2.stroke();
+  g2.strokeStyle = '#ff8a6a'; g2.lineWidth = 16; g2.beginPath(); g2.arc(cx, cy, 138, -0.9, 0.9); g2.stroke();
+  if (mir > 0){ g2.globalAlpha *= mir; g2.strokeStyle = '#c8ff70'; g2.lineWidth = 12; g2.beginPath(); g2.arc(cx, cy, 153, -0.9, 0.9); g2.stroke(); } g2.restore(); }
+function bulbX(x, y){ g2.save(); g2.fillStyle = '#ffe07a'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.arc(x, y - 20, 60, 0, PI * 2); g2.fill(); g2.stroke(); g2.fillStyle = '#9aa4b4'; g2.fillRect(x - 30, y + 35, 60, 40); g2.strokeRect(x - 30, y + 35, 60, 40); g2.restore(); }
+// 1: leuchten nicht selbst -> Spiegelschicht
+function drawSelf(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430);
+  if (T < 5.2){ bulbX(cx, cy - 10); const x = E.out(seg(T, 3.9, 4.2)); if (x > 0){ g2.strokeStyle = '#ff3b30'; g2.lineWidth = 18; g2.lineCap = 'round'; const r = 110 * x; g2.beginPath(); g2.moveTo(cx - r, cy - r); g2.lineTo(cx + r, cy + r); g2.moveTo(cx + r, cy - r); g2.lineTo(cx - r, cy + r); g2.stroke(); } }
+  else { const k = seg(T, 5.2, 5.5); g2.globalAlpha = a * k; eyeX(cx - 60, cy, seg(T, 7.3, 7.7)); txt('NETZHAUT', cx + 280, cy - 90, 32, '#ff8a6a'); if (T > 7.3){ g2.globalAlpha = a * seg(T, 7.3, 7.7); txt('SPIEGEL-', cx + 280, cy + 50, 34, '#c8ff70'); txt('SCHICHT', cx + 280, cy + 92, 34, '#c8ff70'); } }
+  g2.restore(); }
+// 2: Lichtstrahl: rein, Spiegel, zurück -> Sehzellen 2x
+function drawTwice(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430); eyeX(cx - 60, cy, 1);
+  const x0 = cx - 400, xm = cx - 60 + 150, p1 = E.io(seg(T, 8.6, 10.2)), p2 = E.io(seg(T, 10.3, 12.0));
+  g2.strokeStyle = '#ffe07a'; g2.lineWidth = 10; g2.lineCap = 'round'; g2.beginPath(); g2.moveTo(x0, cy - 20); g2.lineTo(lerp(x0, xm, p1), cy - 20); g2.stroke();
+  if (p2 > 0){ g2.strokeStyle = '#c8ff70'; g2.beginPath(); g2.moveTo(xm, cy + 20); g2.lineTo(lerp(xm, x0, p2), cy + 20); g2.stroke(); }
+  const c1 = seg(T, 9.9, 10.1), c2 = seg(T, 12.6, 12.9); for (let i = 0; i < 5; i++){ const yy = cy - 80 + i * 40; g2.fillStyle = (c1 > 0.5 ? (c2 > 0.5 ? '#ffd23c' : '#ffb04a') : '#a0606a'); g2.beginPath(); g2.arc(cx - 60 + 136, yy, 10, 0, PI * 2); g2.fill(); }
+  if (c2 > 0){ g2.globalAlpha = a * c2; txt('2× CHANCE', cx + 290, cy - 140, 40, '#ffd23c'); } g2.restore(); }
+// 3: Mensch vs Katze bei wenig Licht
+function drawDim(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430);
+  const sc = (x, b, lab, col) => { g2.fillStyle = `rgb(${Math.round(20 + 60 * b)},${Math.round(26 + 70 * b)},${Math.round(40 + 80 * b)})`; g2.beginPath(); g2.roundRect(x - 170, cy - 140, 340, 230, 18); g2.fill();
+    g2.fillStyle = `rgba(200,220,255,${0.15 + 0.7 * b})`; g2.beginPath(); g2.arc(x - 60, cy + 10, 40, 0, PI * 2); g2.fill(); g2.fillRect(x + 20, cy - 40, 90, 110); txt(lab, x, cy + 140, 36, col); };
+  sc(cx - 200, 0.1, 'MENSCH', '#ffffff'); sc(cx + 200, 0.75 * seg(T, 15.0, 15.6), 'KATZE', '#c8ff70'); g2.restore(); }
+// 4: Lampe -> Katze -> zurück zur Lampe
+function drawBack(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430);
+  g2.fillStyle = '#2a2f3a'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.roundRect(cx - 380, cy - 25, 110, 50, 12); g2.fill(); g2.stroke(); g2.fillStyle = '#fff2c0'; g2.fillRect(cx - 272, cy - 28, 14, 56);
+  g2.fillStyle = '#e8862a'; g2.beginPath(); g2.arc(cx + 300, cy, 80, 0, PI * 2); g2.fill(); g2.stroke(); g2.fillStyle = '#c8ff70'; g2.beginPath(); g2.arc(cx + 270, cy - 10, 14, 0, PI * 2); g2.arc(cx + 330, cy - 10, 14, 0, PI * 2); g2.fill();
+  const p = E.io(seg(T, 18.2, 19.3)), q = E.io(seg(T, 19.4, 20.5)); g2.strokeStyle = '#ffe07a'; g2.lineWidth = 10; g2.lineCap = 'round'; g2.beginPath(); g2.moveTo(cx - 250, cy - 18); g2.lineTo(lerp(cx - 250, cx + 230, p), cy - 18); g2.stroke();
+  if (q > 0){ g2.strokeStyle = '#c8ff70'; g2.beginPath(); g2.moveTo(cx + 230, cy + 18); g2.lineTo(lerp(cx + 230, cx - 250, q), cy + 18); g2.stroke(); g2.globalAlpha = a * seg(T, 20.4, 20.7); txt('ZURÜCK ZUR LAMPE', cx, cy + 140, 38, '#c8ff70'); }
+  g2.restore(); }
+// Lichtkegel der Lampe + Augenleuchten (3D-Positionen)
+function drawBeam(){ if (LON <= 0) return; const a = wl(FL, 0, -0.2, 0), b = wl(CAT, 0, 0.45, 0.2); if (!a || !b) return; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  g2.save(); const g = g2.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, 'rgba(255,240,190,0.55)'); g.addColorStop(1, 'rgba(255,240,190,0.08)'); g2.fillStyle = g; g2.beginPath(); g2.moveTo(a[0] + nx * 10, a[1] + ny * 10); g2.lineTo(b[0] + nx * 150, b[1] + ny * 150); g2.lineTo(b[0] - nx * 150, b[1] - ny * 150); g2.lineTo(a[0] - nx * 10, a[1] - ny * 10); g2.closePath(); g2.fill(); g2.restore();
+  glowDot(a[0], a[1], 50, 'rgba(255,240,190,A)', 0.9); }
+function drawShine(){ if (SHINE <= 0.02) return; for (const s of [-1, 1]){ const q = wl(CAT, s * 0.07, 0.5, 0.33); if (q) glowDot(q[0], q[1], 46, 'rgba(200,255,110,A)', SHINE); } }
+// Folgen-Popup: poppt kurz auf, stört den Loop nicht
+function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
+  g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();
+  g2.fillStyle = '#E9C3A0'; g2.fillRect(-300, -50, 100, 96); g2.fillStyle = '#3A2616'; g2.fillRect(-304, -58, 108, 30); g2.fillStyle = '#111'; g2.fillRect(-282, -14, 14, 20); g2.fillRect(-232, -14, 14, 20); g2.fillStyle = '#a8463f'; g2.fillRect(-229, -30, 7, 50);
+  g2.lineWidth = 3; g2.strokeStyle = '#0b1220'; g2.strokeRect(-300, -50, 100, 96);
+  g2.font = `900 44px ${SANS}`; g2.textAlign = 'left'; g2.textBaseline = 'middle'; g2.fillStyle = '#0b1220'; g2.fillText('FOLGEN', -175, -18); g2.font = `900 30px ${SANS}`; g2.fillStyle = '#e8402a'; g2.fillText('FÜR MEHR BEN', -175, 24);
+  const ph = (T * 2.2) % 1, bt = ph < 0.2 ? Math.sin(ph / 0.2 * PI) : 0; heart(240, 6, 44 * (1 + 0.2 * bt)); g2.fillStyle = '#ff3b4a'; g2.fill(); g2.lineWidth = 5; g2.strokeStyle = '#0b1220'; g2.stroke(); g2.restore(); }
+
+function heart(x, y, s){ g2.beginPath(); g2.moveTo(x, y + 0.35 * s); g2.bezierCurveTo(x - 1.1 * s, y - 0.35 * s, x - 0.45 * s, y - 1.0 * s, x, y - 0.45 * s); g2.bezierCurveTo(x + 0.45 * s, y - 1.0 * s, x + 1.1 * s, y - 0.35 * s, x, y + 0.35 * s); g2.closePath(); }
+function drawHeart(a){ if (a <= 0) return; const ph = (T * 2.5) % 1, beat = ph < 0.15 ? Math.sin(ph / 0.15 * PI) : 0, s = 70 * (1 + 0.22 * beat);
+  g2.save(); g2.globalAlpha = a; heart(W / 2, 660, s); g2.fillStyle = '#ff3b3b'; g2.fill(); g2.lineWidth = 10; g2.strokeStyle = '#0b1220'; g2.stroke(); g2.restore(); }
+const vig = document.createElement('canvas'); vig.width = 270; vig.height = 480;
+(function(){ const x = vig.getContext('2d'), g = x.createRadialGradient(135, 240, 120, 135, 240, 330); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.38)'); x.fillStyle = g; x.fillRect(0, 0, 270, 480); })();
+function draw2D(sc, lt, dur){
+  g2.globalAlpha = 1; g2.globalCompositeOperation = 'source-over'; g2.filter = SAT < 0.999 ? `saturate(${SAT.toFixed(3)})` : 'none'; g2.drawImage(renderer.domElement, 0, 0, W, H); g2.filter = 'none';
+  g2.globalAlpha = 1; g2.globalCompositeOperation = 'source-over'; g2.drawImage(vig, 0, 0, W, H);
+  drawBeam(); drawShine();
+  drawSelf(E.out(seg(T, 3.6, 3.9)) * (1 - seg(T, 8.1, 8.35))); drawTwice(E.out(seg(T, 8.35, 8.65)) * (1 - seg(T, 13.6, 13.85)));
+  drawDim(E.out(seg(T, 13.85, 14.15)) * (1 - seg(T, 16.6, 16.85))); drawBack(E.out(seg(T, 17.9, 18.2)) * (1 - seg(T, 21.2, 21.45)));
+  drawFollow(E.out(seg(T, 19.2, 19.55)) * (1 - seg(T, 20.6, 20.9)));
+  if (sc.hud && sc.hud()) drawHud(sc.hud());
+  if (sc.hook) drawHook(sc.hook === 2 ? clamp01((dur - lt) / 0.15) : 1, 1);
+  if (sc.loopin){ const k = clamp01((T - (END - 0.14)) / 0.14); drawHook(k, 1 + 0.25 * (1 - k)); }
+  if (!sc.hook) drawSubs();
+}
+
+/* =========================================================
+   ABLAUF
+   ========================================================= */
+let curI = -1, curS = SCN[0], curLt = 0;
+function step(){
+  let i = 0; while (i < SCN.length - 1 && T >= SCN[i + 1].t) i++;
+  const sc = SCN[i];
+  if (i !== curI){ curI = i; SETS.forEach(s => s.visible = s === sc.set); setMood(sc.mood); if (sc.enter) sc.enter(); }
+  blurAmt = 0; fadeBlk = 0; flashA = 0; ben.mouth.rotation.z = 0; ben.root.rotation.z = 0;
+  talk = 0; k1 = k2 = k3 = k4 = k5 = 0; ben.torso.rotation.z = 0; ben.body.rotation.z = 0; ben.head.rotation.z = 0; ben.torso.scale.z = 1; ben.head.scale.set(1, 1, 1); ben.root.rotation.set(0, 0, 0); ben.torso.rotation.set(0, 0, 0); curS = sc; curLt = T - sc.t; sc.upd(curLt); benMark();
+  if (T >= END && !ended) finish();
+}
+let vTrack = null;
+function frame(){
+  renderer.render(scene, cam);
+  draw2D(curS, curLt, (curI < SCN.length - 1 ? SCN[curI + 1].t : END) - curS.t);
+  if (recording && vTrack) vTrack.requestFrame();
+}
+let playing = false, startMs = 0, ended = false, rec = null, chunks = [], recording = false, videoBlob = null;
+function reset(){ T = 0; curI = -1; ended = false; hv = hp = hl = ''; hvT = hpT = hlT = -9; step(); }
+function loop(now){
+  requestAnimationFrame(loop);
+  if (exporting) return;
+  if (playing){ T = Math.min((now - startMs) / 1000, END + 0.3); step(); }
+  frame();
+}
+function startRec(){
+  if (!out.captureStream || typeof MediaRecorder === 'undefined'){ ui.innerHTML = '<p>Aufnahme wird von diesem Browser nicht unterstützt.</p>'; ui.classList.remove('hidden'); return false; }
+  let stream; try { stream = out.captureStream(0); vTrack = stream.getVideoTracks()[0]; if (!vTrack || !vTrack.requestFrame) throw 0; } catch (e) { stream = out.captureStream(30); vTrack = null; }
+  const types = ['video/mp4', 'video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mime = types.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 10000000 } : {}); } catch (e) { rec = new MediaRecorder(stream); }
+  chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { vTrack = null; videoBlob = new Blob(chunks, { type: rec.mimeType || mime || 'video/webm' }); recording = false; recdot.style.display = 'none'; showUI('end'); };
+  rec.start(); recording = true; recdot.style.display = 'block'; return true;
+}
+/* Bild-für-Bild-Export: H.264 über WebCodecs + eigener MP4-Schreiber (kein Echtzeit-Mitschnitt) */
+function mp4Build(samples, avcC, w, h, fps){
+  const enc = new TextEncoder();
+  const u32 = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255], u16 = n => [(n >> 8) & 255, n & 255];
+  const cat = arrs => { let L = 0; arrs.forEach(a => L += a.length); const o = new Uint8Array(L); let p = 0; arrs.forEach(a => { o.set(a, p); p += a.length; }); return o; };
+  const box = (type, ...parts) => { const body = cat(parts.map(p => p instanceof Uint8Array ? p : new Uint8Array(p))); return cat([new Uint8Array(u32(body.length + 8)), enc.encode(type), body]); };
+  const full = (type, ver, flags, ...parts) => box(type, [ver, (flags >> 16) & 255, (flags >> 8) & 255, flags & 255], ...parts);
+  const n = samples.length, dur = n, MAT = [].concat(u32(0x10000), u32(0), u32(0), u32(0), u32(0x10000), u32(0), u32(0), u32(0), u32(0x40000000));
+  // Reihenfolge der Anzeige (falls der Encoder B-Bilder liefert)
+  let shift = 0; const off = samples.map((s, i) => { const d = s.pts - i; if (-d > shift) shift = -d; return d; }); const needCtts = off.some(d => d !== 0);
+  const sync = []; samples.forEach((s, i) => { if (s.key) sync.push(i + 1); });
+  const stsd = full('stsd', 0, 0, u32(1), box('avc1', [0, 0, 0, 0, 0, 0], u16(1), u16(0), u16(0), u32(0), u32(0), u32(0), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1), new Uint8Array(32), u16(24), [255, 255], box('avcC', avcC)));
+  const stbl = stco => box('stbl', stsd,
+    full('stts', 0, 0, u32(1), u32(n), u32(1)),
+    needCtts ? full('ctts', 0, 0, u32(n), cat(off.map(d => new Uint8Array(u32(1).concat(u32(d + shift)))))) : new Uint8Array(0),
+    full('stss', 0, 0, u32(sync.length), cat(sync.map(i => new Uint8Array(u32(i))))),
+    full('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1)),
+    full('stsz', 0, 0, u32(0), u32(n), cat(samples.map(s => new Uint8Array(u32(s.data.length))))),
+    full('stco', 0, 0, u32(1), u32(stco)));
+  const moov = stco => box('moov',
+    full('mvhd', 0, 0, u32(0), u32(0), u32(fps), u32(dur), u32(0x10000), u16(0x100), u16(0), u32(0), u32(0), MAT, new Uint8Array(24), u32(2)),
+    box('trak',
+      full('tkhd', 0, 3, u32(0), u32(0), u32(1), u32(0), u32(dur), u32(0), u32(0), u16(0), u16(0), u16(0), u16(0), MAT, u32(w << 16), u32(h << 16)),
+      box('mdia',
+        full('mdhd', 0, 0, u32(0), u32(0), u32(fps), u32(dur), u16(0x55c4), u16(0)),
+        full('hdlr', 0, 0, u32(0), enc.encode('vide'), u32(0), u32(0), u32(0), enc.encode('Video\0')),
+        box('minf', full('vmhd', 0, 1, u16(0), u16(0), u16(0), u16(0)), box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))), stbl(stco)))));
+  const ftyp = box('ftyp', enc.encode('isom'), u32(0x200), enc.encode('isomiso2avc1mp41'));
+  const mv = moov(ftyp.length + moov(0).length + 8);
+  let L = 0; samples.forEach(s => L += s.data.length);
+  return new Blob([ftyp, mv, new Uint8Array(u32(L + 8)), enc.encode('mdat')].concat(samples.map(s => s.data)), { type: 'video/mp4' });
+}
+async function exportMP4(canvas, total, fps, renderAt, onProgress){
+  const w = canvas.width, h = canvas.height; let cfg = null;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42e028']){
+    const c = { codec, width: w, height: h, bitrate: 12000000, framerate: fps, avc: { format: 'avc' } };
+    try { const r = await VideoEncoder.isConfigSupported(c); if (r && r.supported){ cfg = c; break; } } catch (e) {}
+  }
+  if (!cfg) throw new Error('H.264 wird nicht unterstützt');
+  const samples = []; let avcC = null, err = null; const usPer = 1e6 / fps;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      if (meta && meta.decoderConfig && meta.decoderConfig.description && !avcC){ const d = meta.decoderConfig.description; avcC = new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d); }
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); samples.push({ data, key: chunk.type === 'key', pts: Math.round(chunk.timestamp / usPer) });
+    },
+    error: e => { err = e; },
+  });
+  enc.configure(cfg);
+  for (let i = 0; i < total; i++){
+    if (err) throw err;
+    renderAt(i);
+    const vf = new VideoFrame(canvas, { timestamp: Math.round(i * usPer), duration: Math.round(usPer) });
+    enc.encode(vf, { keyFrame: i % 60 === 0 }); vf.close();
+    while (enc.encodeQueueSize > 2) await new Promise(r => setTimeout(r, 4));
+    if (i % 3 === 0){ onProgress && onProgress(i / total); await new Promise(r => setTimeout(r, 0)); }
+  }
+  await enc.flush(); enc.close(); if (err) throw err;
+  if (!avcC || !samples.length) throw new Error('Encoder hat keine Daten geliefert');
+  return mp4Build(samples, avcC, w, h, fps);
+}
+let exporting = false;
+async function doExport(){
+  reset(); exporting = true; playing = false; videoBlob = null; ui.classList.remove('hidden');
+  ui.innerHTML = '<h1>Video wird erstellt …</h1><p id="prog" style="font-size:34px;font-weight:800;opacity:1">0 %</p><p>Bild für Bild in voller Qualität. Bitte die Seite offen lassen und den Bildschirm nicht sperren.</p>';
+  const pr = document.getElementById('prog');
+  try {
+    videoBlob = await exportMP4(out, Math.floor(END * 30), 30, i => { T = i / 30; step(); frame(); }, p => { pr.textContent = Math.round(p * 100) + ' %'; });
+    exporting = false; ended = true; showUI('end');
+  } catch (e) {
+    exporting = false; showUI('start');
+    const m = document.createElement('p'); m.style.color = '#ffb3a0'; m.textContent = 'Export hat nicht geklappt (' + (e && e.message ? e.message : e) + '). Du kannst stattdessen „Aufnehmen“ nutzen.'; ui.appendChild(m);
+  }
+}
+let claudeDL = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { claudeDL = d; }).catch(() => {}); } catch (e) {}
+async function saveVideo(){
+  if (!videoBlob) return;
+  const fname = `was-waere-ben-katzenaugen.${videoBlob.type.includes('mp4') ? 'mp4' : 'webm'}`;
+  if (claudeDL){ try { await claudeDL.save({ filename: fname, data: videoBlob }); return; } catch (e) { if (e && e.code === 'declined') return; } }
+  const file = new File([videoBlob], fname, { type: videoBlob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })){ try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+}
+function finish(){ ended = true; playing = false; if (recording && rec) setTimeout(() => rec.stop(), 300); else showUI('end'); }
+function begin(withRec){
+  reset(); if (withRec){ videoBlob = null; if (!startRec()) return; }
+  ui.classList.add('hidden'); playing = true; startMs = performance.now();
+}
+function showUI(mode){
+  ui.classList.remove('hidden');
+  if (mode === 'start'){
+    ui.innerHTML = `<h1>Was wäre Ben? – Katzenaugen</h1><p>9:16 · 1080 × 1920 · ca. 52 s · Sprecher-Spur (ElevenLabs, „Take 1 – Sprecher Airbag“) ab 0:00 drunterlegen</p>
+      <button class="b1" id="bPlay">▶ Abspielen</button>
+      ${window.VideoEncoder ? '<button class="b3" id="bExp">💾 Als MP4-Video exportieren</button><p style="font-size:12px;opacity:.7">Der Export rechnet jedes Bild einzeln. Das Ergebnis läuft flüssig, auch wenn das Handy langsam ist.</p>' : ''}
+      <button class="b2" id="bRec">⏺ Live aufnehmen${window.VideoEncoder ? ' (Notlösung)' : ' &amp; speichern'}</button>`;
+  } else {
+    if (videoBlob && !videoBlob._url) videoBlob._url = URL.createObjectURL(videoBlob);
+    ui.innerHTML = `<h1>Fertig!</h1>
+      ${videoBlob ? `<video src="${videoBlob._url}" controls playsinline muted style="max-height:38vh;max-width:80vw;border-radius:12px;background:#000"></video><button class="b3" id="bSave">💾 Video speichern</button>` : ''}
+      <button class="b1" id="bPlay">↺ Nochmal ansehen</button>${window.VideoEncoder ? '<button class="b2" id="bExp">💾 Neu exportieren</button>' : '<button class="b2" id="bRec">⏺ Aufnehmen &amp; speichern</button>'}`;
+  }
+  const bp = document.getElementById('bPlay'), br = document.getElementById('bRec'), bs = document.getElementById('bSave');
+  bp && (bp.onclick = () => begin(false)); br && (br.onclick = () => begin(true)); bs && (bs.onclick = saveVideo); const be = document.getElementById('bExp'); be && (be.onclick = doExport);
+}
+reset(); showUI('start'); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

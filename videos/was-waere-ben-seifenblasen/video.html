@@ -257,7 +257,7 @@ const WAND = new THREE.Group(); ben.el[0].add(WAND); WAND.position.set(0, -0.62,
 (function(){ const m = mat(0xff4aa0, { roughness: 0.5 }); P(WAND, rbox(0.06, 0.5, 0.06, 0.02, 1), m, 0, -0.1, 0); const f = new THREE.Group(); f.position.set(0, -0.55, 0); WAND.add(f);
   P(f, rbox(0.42, 0.05, 0.05, 0.02, 1), m, 0, 0.2, 0); P(f, rbox(0.42, 0.05, 0.05, 0.02, 1), m, 0, -0.2, 0); P(f, rbox(0.05, 0.42, 0.05, 0.02, 1), m, 0.2, 0, 0); P(f, rbox(0.05, 0.42, 0.05, 0.02, 1), m, -0.2, 0, 0); WAND.userData.f = f; })();
 /* Seifenblasen (schillernd) */
-const BM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.0, metalness: 0.0, transparent: true, opacity: 0.32, iridescence: 1.0, iridescenceIOR: 1.33, iridescenceThicknessRange: [200, 800], envMapIntensity: 1.4, depthWrite: false });
+const BM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.0, metalness: 0.0, transparent: true, opacity: 0.55, iridescence: 1.0, iridescenceIOR: 1.33, iridescenceThicknessRange: [200, 800], envMapIntensity: 2.2, depthWrite: false });
 const BUBS = []; for (let i = 0; i < 6; i++){ const b = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), BM); b.renderOrder = 3; scene.add(b); BUBS.push(b); }
 const BP = END / 6, X0 = -2.45, Z0 = 0.35;
 function stand(t){ show(ben); bRest(ben, t, 0); place(ben, X0, 0, Z0, 0); eyeS = 1; bFace(ben, 0.2, 0.04); scene.environment = envDay; }
@@ -267,7 +267,7 @@ function blowPose(t, a){ const ph = ((t / BP) % 1 + 1) % 1, bl = ph < 0.25 ? Mat
   if (bl > 0 && a > 0.5){ ben.mouth.scale.set(0.7, 2.2 * bl + 1, 1); } return ph; }
 // Blasen: pro Zyklus eine große + kleine, fliegen nach rechts oben, platzen sanft
 function bubbles(t, on){ const n = Math.floor(t / BP); let k = 0; for (let c = n - 2; c <= n; c++){ const age = t - c * BP; if (age < 0) continue; for (let j = 0; j < 2; j++, k++){ const b = BUBS[k % 6]; const ag = age - j * 0.25;
-  if (ag < 0 || ag > 2 * BP || !on){ b.visible = false; continue; } const grow = Math.min(1, ag / 0.35), r = (j ? 0.18 : 0.32) * (0.4 + 0.6 * grow), fade = 1 - seg(ag, 2 * BP - 0.5, 2 * BP);
+  if (ag < 0 || ag > 2 * BP || !on){ b.visible = false; continue; } const grow = Math.min(1, ag / 0.35), r = (j ? 0.24 : 0.42) * (0.4 + 0.6 * grow), fade = 1 - seg(ag, 2 * BP - 0.5, 2 * BP);
   const dx = 0.8 * ag + 0.15 * Math.sin(ag * 1.7 + c), dy = 0.25 * ag + 0.12 * Math.sin(ag * 1.3 + j);
   b.visible = fade > 0.02; b.position.set(X0 + 0.35 + dx + j * 0.2, 2.35 + dy + j * 0.15, Z0 + 0.55 + 0.1 * ag); b.scale.setScalar(r * (0.95 + 0.05 * fade)); } }
   for (; k < 6; k++) BUBS[k].visible = false; }

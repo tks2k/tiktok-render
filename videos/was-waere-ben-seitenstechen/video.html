@@ -453,7 +453,7 @@ function step(){
   const sc = SCN[i];
   if (i !== curI){ curI = i; SETS.forEach(s => s.visible = s === sc.set); setMood(sc.mood); if (sc.enter) sc.enter(); }
   blurAmt = 0; fadeBlk = 0; flashA = 0; ben.mouth.rotation.z = 0; ben.root.rotation.z = 0;
-  talk = 0; k1 = k2 = k3 = k4 = k5 = 0; ben.torso.rotation.z = 0; ben.body.rotation.z = 0; PAL.eyes[0].scale.y = 1; PAL.eyes[1].scale.y = 1; ben.head.rotation.z = 0; ben.torso.scale.z = 1; ben.head.scale.set(1, 1, 1); ben.root.rotation.set(0, 0, 0); ben.torso.rotation.set(0, 0, 0); curS = sc; curLt = T - sc.t; sc.upd(curLt); benMark();
+  talk = 0; k1 = k2 = k3 = k4 = k5 = 0; ben.torso.rotation.z = 0; ben.body.rotation.z = 0; ben.head.rotation.z = 0; ben.torso.scale.z = 1; ben.head.scale.set(1, 1, 1); ben.root.rotation.set(0, 0, 0); ben.torso.rotation.set(0, 0, 0); curS = sc; curLt = T - sc.t; sc.upd(curLt); benMark();
   if (T >= END && !ended) finish();
 }
 let vTrack = null;

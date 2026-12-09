@@ -266,7 +266,7 @@ LAMP.intensity = 0;
 const X0 = -2.45, Z0 = 0.35;
 function stand(t){ show(ben); bRest(ben, t, 0); place(ben, X0, 0, Z0, 0); eyeS = 1; bFace(ben, 0.2, 0.04); }
 // Hände als Trichter am Mund
-function cup(a){ if (a <= 0) return; ben.sh[0].rotation.set(-1.75 * a, 0, -0.35 * a); ben.sh[1].rotation.set(-1.75 * a, 0, 0.35 * a); ben.el[0].rotation.set(-1.35 * a, 0, 0); ben.el[1].rotation.set(-1.35 * a, 0, 0); ben.head.rotation.x = -0.12 * a; }
+function cup(a){ if (a <= 0) return; ben.sh[0].rotation.set(-1.05 * a, 0, 0.32 * a); ben.sh[1].rotation.set(-1.05 * a, 0, -0.32 * a); ben.el[0].rotation.set(-1.95 * a, 0, 0); ben.el[1].rotation.set(-1.95 * a, 0, 0); ben.head.rotation.x = -0.12 * a; }
 function hookScene(t){ mixMood(0); stand(t); cup(1); }
 
 /* KAMERA + Zustand */

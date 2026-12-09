@@ -265,7 +265,7 @@ function stand(t){ show(ben); bRest(ben, t, 0); place(ben, X0, 0, Z0, 0); eyeS =
 function chew(t, a){ if (a <= 0) return; ben.mouth.scale.y = Math.max(ben.mouth.scale.y, 1 + 0.7 * a * Math.max(0, Math.sin(t * PI * 3.2))); }
 function meh(a){ if (a <= 0) return; bFace(ben, lerp(0.2, -0.3, a), 0.04); eyeS = 1 - 0.3 * a; }
 // Hand hält die Nase zu
-function holdNose(a){ if (a <= 0) return; ben.sh[1].rotation.set(-1.35 * a, 0, -0.42 * a); ben.el[1].rotation.set(-1.85 * a, 0, 0); ben.head.rotation.x = -0.05 * a; }
+function holdNose(a){ if (a <= 0) return; ben.sh[1].rotation.set(-1.6 * a, 0, -0.42 * a); ben.el[1].rotation.set(-1.8 * a, 0, 0); ben.head.rotation.x = -0.05 * a; }
 // andere Hand hält etwas vor sich
 function holdOut(a){ if (a <= 0) return; ben.sh[0].rotation.set(-0.9 * a, 0, 0.1 * a); ben.el[0].rotation.set(-0.6 * a, 0, 0); }
 function hookScene(t){ mixMood(0); stand(t); chew(t, 1); meh(1); }
@@ -367,11 +367,11 @@ const PCX = () => W / 2, PCY = 770;
 
 function tongue(x, y, s){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = '#ff7a8a'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.moveTo(-90, -80); g2.lineTo(90, -80); g2.quadraticCurveTo(110, 60, 0, 110); g2.quadraticCurveTo(-110, 60, -90, -80); g2.closePath(); g2.fill(); g2.stroke(); g2.strokeStyle = 'rgba(11,18,32,0.4)'; g2.beginPath(); g2.moveTo(0, -70); g2.lineTo(0, 60); g2.stroke(); g2.restore(); }
 function noseI(x, y, s, col){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = col || '#f1d3b0'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.moveTo(-10, -90); g2.quadraticCurveTo(10, -20, 60, 50); g2.quadraticCurveTo(50, 80, 10, 75); g2.quadraticCurveTo(-30, 85, -45, 60); g2.lineTo(-10, -90); g2.fill(); g2.stroke(); g2.restore(); }
-function pill(x, y, t, c){ g2.font = `900 34px ${SANS}`; const w = g2.measureText(t).width + 40; g2.fillStyle = c; g2.beginPath(); g2.roundRect(x - w / 2, y - 28, w, 56, 28); g2.fill(); txt(t, x, y + 2, 34, '#0b1220'); }
+function pill(x, y, t, c){ g2.font = `900 44px ${SANS}`; const w = g2.measureText(t).width + 50; g2.fillStyle = c; g2.beginPath(); g2.roundRect(x - w / 2, y - 34, w, 68, 34); g2.fill(); txt(t, x, y + 2, 44, '#0b1220'); }
 // 1: Zunge: 5 Geschmäcker
 function drawTongue(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430); tongue(cx - 220, cy + 10, 1.3);
   const L = [['SÜSS', 6.04, '#ffd23c'], ['SAUER', 6.73, '#b6f06a'], ['SALZIG', 7.46, '#dfe9f5'], ['BITTER', 8.46, '#ffa860'], ['UMAMI', 9.3, '#c9a0ff']];
-  L.forEach(([t, t0, c], i) => { const k = E.out(seg(T, t0, t0 + 0.25)); if (k <= 0) return; g2.globalAlpha = a * k; pill(cx + 180, cy - 160 + i * 80, t, c); });
+  L.forEach(([t, t0, c], i) => { const k = E.out(seg(T, t0, t0 + 0.25)) * (1 - seg(T, 10.3, 10.5)); if (k <= 0) return; g2.globalAlpha = a * k; pill(cx + 170, cy - 168 + i * 84, t, c); });
   if (T > 10.4){ g2.globalAlpha = a * seg(T, 10.4, 10.7); noseI(cx + 180, cy, 2.2); txt('FAST ALLES ANDERE', cx, cy + 180, 40, '#ffffff'); }
   g2.restore(); }
 // 2: Kopf im Schnitt: Duft steigt von hinten in die Nase; Nase zu -> blockiert
@@ -389,7 +389,7 @@ function drawRetro(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const 
   else { g2.globalAlpha = a * seg(T, 14.9, 15.2); txt('DUFT', cx + 240, cy - 120, 36, '#ffd23c'); }
   g2.restore(); }
 // 3: Apfel ≈ Kartoffel
-function apple(x, y, s){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = '#e8323c'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.arc(-28, 0, 60, 0, PI * 2); g2.arc(28, 0, 60, 0, PI * 2); g2.fill(); g2.stroke(); g2.strokeStyle = '#6a3a1a'; g2.lineWidth = 8; g2.beginPath(); g2.moveTo(0, -55); g2.lineTo(8, -90); g2.stroke(); g2.fillStyle = '#5ab04a'; g2.beginPath(); g2.ellipse(30, -82, 26, 12, -0.4, 0, PI * 2); g2.fill(); g2.restore(); }
+function apple(x, y, s){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = '#e8323c'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.moveTo(0, -48); g2.bezierCurveTo(40, -80, 95, -50, 85, 10); g2.bezierCurveTo(78, 60, 35, 80, 0, 66); g2.bezierCurveTo(-35, 80, -78, 60, -85, 10); g2.bezierCurveTo(-95, -50, -40, -80, 0, -48); g2.closePath(); g2.fill(); g2.stroke(); g2.strokeStyle = '#6a3a1a'; g2.lineWidth = 8; g2.beginPath(); g2.moveTo(0, -55); g2.lineTo(8, -90); g2.stroke(); g2.fillStyle = '#5ab04a'; g2.beginPath(); g2.ellipse(30, -82, 26, 12, -0.4, 0, PI * 2); g2.fill(); g2.restore(); }
 function potato(x, y, s){ g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = '#c89a5a'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 6; g2.beginPath(); g2.ellipse(0, 0, 95, 62, 0.2, 0, PI * 2); g2.fill(); g2.stroke(); g2.fillStyle = '#8a6a3a'; for (const [dx, dy] of [[-40, -10], [20, 20], [45, -25]]){ g2.beginPath(); g2.arc(dx, dy, 6, 0, PI * 2); g2.fill(); } g2.restore(); }
 function drawSame(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const cx = PCX(), cy = PCY; chip(cx, cy, 860, 430); apple(cx - 230, cy - 10, 1.4 * E.out(seg(T, 20.6, 20.9)));
   const p = E.out(seg(T, 21.9, 22.2)); if (p > 0){ potato(cx + 230, cy - 10, 1.4 * p); } const q = seg(T, 22.5, 22.8); if (q > 0){ g2.globalAlpha = a * q; txt('≈', cx, cy - 10, 120, '#ffd23c'); txt('SCHMECKT GLEICH?!', cx, cy + 160, 40, '#ffffff'); } g2.restore(); }

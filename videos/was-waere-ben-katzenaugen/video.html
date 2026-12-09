@@ -286,7 +286,7 @@ function surprised(a){ if (a <= 0) return; bFace(ben, 0.3, 0.12); eyeS = 1 + 0.2
 function hookScene(t){ mixMood(1); SAT = 0.55; ROT = 1.45; stand(t); aim(1); }
 const _ce = new THREE.Vector3(), _cl = new THREE.Vector3(), _cc = new THREE.Vector3();
 function eyeShine(){ CAT.updateWorldMatrix(true, true); _ce.set(0, 0.5, 0.33); CAT.localToWorld(_ce); FL.updateWorldMatrix(true, false); _cl.set(0, -0.18, 0); FL.localToWorld(_cl);
-  _cl.sub(_ce).normalize(); _cc.copy(cam.position).sub(_ce).normalize(); const d = _cl.dot(_cc); const k = clamp01((d - 0.88) / 0.09); return LON * k; }
+  _cl.sub(_ce).normalize(); _cc.copy(cam.position).sub(_ce).normalize(); const d = _cl.dot(_cc); const k = clamp01((d - 0.85) / 0.07); return LON * k; }
 let SHINE = 0;
 
 /* KAMERA + Zustand */
@@ -424,7 +424,7 @@ function drawBack(a){ if (a <= 0) return; g2.save(); g2.globalAlpha = a; const c
 function drawBeam(){ if (LON <= 0) return; const a = wl(FL, 0, -0.2, 0), b = wl(CAT, 0, 0.45, 0.2); if (!a || !b) return; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
   g2.save(); const g = g2.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, 'rgba(255,240,190,0.55)'); g.addColorStop(1, 'rgba(255,240,190,0.08)'); g2.fillStyle = g; g2.beginPath(); g2.moveTo(a[0] + nx * 10, a[1] + ny * 10); g2.lineTo(b[0] + nx * 150, b[1] + ny * 150); g2.lineTo(b[0] - nx * 150, b[1] - ny * 150); g2.lineTo(a[0] - nx * 10, a[1] - ny * 10); g2.closePath(); g2.fill(); g2.restore();
   glowDot(a[0], a[1], 50, 'rgba(255,240,190,A)', 0.9); }
-function drawShine(){ if (SHINE <= 0.02) return; for (const s of [-1, 1]){ const q = wl(CAT, s * 0.07, 0.5, 0.33); if (q) glowDot(q[0], q[1], 46, 'rgba(200,255,110,A)', SHINE); } }
+function drawShine(){ if (SHINE <= 0.02) return; for (const s of [-1, 1]){ const q = wl(CAT, s * 0.07, 0.5, 0.33); if (q){ glowDot(q[0], q[1], 80, 'rgba(200,255,110,A)', Math.min(1, SHINE * 1.4)); glowDot(q[0], q[1], 28, 'rgba(240,255,200,A)', SHINE); } } }
 // Folgen-Popup: poppt kurz auf, stört den Loop nicht
 function drawFollow(a){ if (a <= 0) return; const s = E.out(Math.min(1, a * 1.4)), x = W / 2, y = 1480; g2.save(); g2.globalAlpha = a; g2.translate(x, y); g2.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
   g2.fillStyle = 'rgba(255,255,255,0.96)'; g2.beginPath(); g2.roundRect(-330, -75, 660, 150, 75); g2.fill(); g2.lineWidth = 6; g2.strokeStyle = '#0b1220'; g2.stroke();

@@ -295,7 +295,7 @@ let blurAmt = 0, fadeBlk = 0, T = 0, flashA = 0, eyeS = 1, talk = 0, dT = 0;
 let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  LON = lampOn(T); LENSM.emissiveIntensity = 2.5 * LON; SHINE = eyeShine(); CEYE.emissiveIntensity = 1.6 * SHINE; if (Math.round(T * 30) === 6 || Math.round(T * 30) === 729){ const e = new THREE.Vector3(0, 0.5, 0.33); CAT.localToWorld(e); const l = new THREE.Vector3(0, -0.18, 0); FL.localToWorld(l); console.log('DBG', T.toFixed(2), LON, SHINE.toFixed(3), JSON.stringify(e.toArray().map(x => +x.toFixed(2))), JSON.stringify(l.toArray().map(x => +x.toFixed(2))), JSON.stringify(cam.position.toArray().map(x => +x.toFixed(2)))); } }
+  LON = lampOn(T); LENSM.emissiveIntensity = 2.5 * LON; SHINE = eyeShine(); CEYE.emissiveIntensity = 1.6 * SHINE; }
 // über die Schulter (Kamera nah an der Lampe -> Augenleuchten sichtbar)
 const OTS = [[-3.35, 4.6, 1.95, -0.8, 1.5, 0.0, 38], [-3.2, 4.5, 1.85, -0.8, 1.5, 0.0, 38]];
 const FRONT = [[X0 + 0.9, 3.0, Z0 + 5.2, X0 + 0.5, 2.9, Z0, 46], [X0 + 0.85, 2.95, Z0 + 4.8, X0 + 0.5, 2.9, Z0, 46]];

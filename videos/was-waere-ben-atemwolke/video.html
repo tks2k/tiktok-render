@@ -386,8 +386,8 @@ function flow(x0, x1, y, col, n, sp, r){ for (let k = 0; k < n; k++){ const u = 
 function dropI(x, y, r){ g2.fillStyle = '#7fd0ff'; g2.strokeStyle = '#0b1220'; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(x, y - r * 1.6); g2.quadraticCurveTo(x + r, y - r * 0.2, x, y + r); g2.quadraticCurveTo(x - r, y - r * 0.2, x, y - r * 1.6); g2.fill(); g2.stroke(); }
 // Atemwölkchen am Mund
 // Atemwolke vor dem Mund (2D, weich), k = Größe
-function puff(q, f, a, k, dir){ g2.save(); for (let i = 0; i < 4; i++){ const g = 1 - i * 0.18; g2.globalAlpha = a * 0.5 * Math.sin(Math.min(1, f) * PI) * g; g2.fillStyle = '#ffffff';
-  g2.beginPath(); g2.arc(q[0] + dir * (25 + 110 * f * k) * (1 + i * 0.3) * 0.8, q[1] + 6 - (24 * f + i * 14) * k, (18 + 34 * f) * k * (1 + i * 0.15), 0, PI * 2); g2.fill(); } g2.restore(); }
+function puff(q, f, a, k, dir){ g2.save(); for (let i = 0; i < 4; i++){ const g = 1 - i * 0.18; g2.globalAlpha = a * 0.78 * Math.sin(Math.min(1, f) * PI) * g; g2.fillStyle = '#ffffff';
+  g2.beginPath(); g2.arc(q[0] + dir * (40 + 210 * f * k) * (1 + i * 0.3) * 0.8, q[1] + 10 - (40 * f + i * 22) * k, (34 + 70 * f) * k * (1 + i * 0.15), 0, PI * 2); g2.fill(); } g2.restore(); }
 function drawBreath(a){ if (a <= 0) return; const q = wl(ben.head, 0.05, 0.2, 0.62); if (!q) return; const tt = T > END - 0.3 || T >= 22.2 ? T - END : T, u = ((tt / BP) % 1 + 1) % 1;
   if (u < 0.45) puff(q, u / 0.45, a, 1, 1); if (DRG > 0.5 && T > 24.0 && T < 25.2) puff(q, (T - 24.0) / 1.2, 1, 2.3, 1); }
 // Mini-Wasserdampf-Punkte (unsichtbar = gestrichelt/blass)

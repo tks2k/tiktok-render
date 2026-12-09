@@ -281,7 +281,7 @@ let k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0;
 function camW(p, a, b){ cam.position.set(lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)); cL.set(lerp(a[3], b[3], p), lerp(a[4], b[4], p), lerp(a[5], b[5], p)); cam.fov = lerp(a[6], b[6], p); }
 function camFin(sh){ cam.position.x += Math.sin(dT * 0.7) * 0.03; cam.position.y += Math.sin(dT * 0.9 + 1) * 0.02; cam.up.set(0, 1, 0); cam.lookAt(cL); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 const HOOK = [[X0 + 0.7, 3.0, Z0 + 5.4, X0 + 0.45, 2.65, Z0, 46], [X0 + 0.65, 2.95, Z0 + 4.9, X0 + 0.45, 2.65, Z0, 46]];
-const WIDE = [[X0 + 1.6, 3.6, Z0 + 10.0, X0 + 1.4, 3.0, Z0 + 0.4, 48], [X0 + 1.5, 3.55, Z0 + 9.5, X0 + 1.4, 3.0, Z0 + 0.4, 48]];
+const WIDE = [[X0 + 0.5, 3.4, Z0 + 9.6, X0 + 1.1, 2.6, Z0 + 0.5, 50], [X0 + 0.55, 3.35, Z0 + 9.1, X0 + 1.1, 2.6, Z0 + 0.5, 50]];
 const CAMP = [[X0 - 1.2, 3.7, Z0 + 8.0, X0, 3.45, Z0, 46], [X0 - 0.95, 3.65, Z0 + 7.5, X0, 3.45, Z0, 46]], CAMQ = [[X0 + 1.6, 3.7, Z0 + 8.0, X0 + 0.3, 3.45, Z0, 46], [X0 + 1.35, 3.65, Z0 + 7.5, X0 + 0.3, 3.45, Z0, 46]];
 const CLOSE = [[X0 + 0.4, 3.45, Z0 + 6.0, X0, 3.3, Z0, 44], [X0 + 0.3, 3.4, Z0 + 5.6, X0, 3.3, Z0, 44]];
 const ENDC = [[X0 + 2.0, 3.5, Z0 + 9.0, X0 + 1.2, 3.0, Z0 + 0.3, 48], HOOK[0]];
